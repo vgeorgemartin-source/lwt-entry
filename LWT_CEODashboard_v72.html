@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoneyComb DataManager v72 — LWT</title>
+<style>
+:root {
+  --green: #1D9E75; --green-dark: #0F6E56; --green-light: #E1F5EE;
+  --amber: #BA7517; --amber-light: #FAEEDA;
+  --blue: #185FA5; --blue-light: #E6F1FB;
+  --red: #A32D2D; --red-light: #FCEBEB;
+  --gray: #5F5E5A; --gray-light: #F1EFE8; --gray-bg: #f0f0ec;
+  --text: #2C2C2A; --text-muted: #888780; --border: #D3D1C7;
+  --white: #ffffff; --radius: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--gray-bg); color: var(--text); }
+
+/* HEADER */
+.header { background: linear-gradient(135deg, #0F6E56 0%, #1D9E75 100%); color: white; padding: 0; }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-logo { width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.header-sub { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.cloud-status { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.cloud-dot { width: 7px; height: 7px; border-radius: 50%; background: #9FE1CB; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.cloud-dot.offline { background: #F09595; animation: none; }
+.pin-btn { background: rgba(255,255,255,0.15); border: none; color: white; border-radius: 20px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+
+/* NAV TABS */
+.nav { background: var(--green-dark); display: flex; overflow-x: auto; padding: 0 20px; gap: 2px; }
+.nav-tab { padding: 11px 16px; font-size: 13px; color: rgba(255,255,255,0.7); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 500; transition: all 0.15s; }
+.nav-tab:hover { color: white; }
+.nav-tab.active { color: white; border-bottom-color: #9FE1CB; }
+
+/* MAIN */
+.main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+
+/* METRIC CARDS */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.metric { background: white; border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.metric-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.metric-value { font-size: 26px; font-weight: 700; line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.metric.green .metric-value { color: var(--green-dark); }
+.metric.amber .metric-value { color: var(--amber); }
+.metric.blue .metric-value { color: var(--blue); }
+.metric.red .metric-value { color: var(--red); }
+
+/* CARDS */
+.card { background: white; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
+.card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.card-body { padding: 16px 18px; }
+
+/* DATE FILTER */
+.filter-bar { background: white; border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.filter-bar label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.filter-bar input, .filter-bar select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--text); }
+.filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: var(--green); }
+.btn { padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text); transition: all 0.15s; }
+.btn:hover { background: var(--gray-light); }
+.btn.primary { background: var(--green); color: white; border-color: var(--green); }
+.btn.primary:hover { background: var(--green-dark); }
+.btn.amber { background: var(--amber); color: white; border-color: var(--amber); }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; }
+.del-btn { background: none; border: 1px solid #FFCDD2; border-radius: 6px; color: #B71C1C; padding: 3px 8px; cursor: pointer; font-size: 12px; transition: all 0.15s; }
+.del-btn:hover { background: #FFEBEE; }
+.edit-btn { background: none; border: 1px solid #B5D4F4; border-radius: 6px; color: #1565C0; padding: 3px 8px; cursor: pointer; font-size: 12px; margin-right:4px; transition: all 0.15s; }
+.edit-btn:hover { background: #E3F2FD; }
+.del-btn:hover { background: #FFEBEE; }
+.confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+.confirm-overlay.open { display: flex; }
+.confirm-box { background: white; border-radius: 16px; padding: 28px 24px; max-width: 380px; width: 90%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.confirm-box h3 { margin: 0 0 8px; color: #B71C1C; font-size: 18px; }
+.confirm-box p { color: var(--text-muted); font-size: 14px; margin: 0 0 20px; }
+.confirm-btns { display: flex; gap: 12px; justify-content: center; }
+.confirm-btns button { padding: 10px 24px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-confirm-del { background: #B71C1C; color: white; }
+.btn-confirm-cancel { background: #F0F0EC; color: var(--text); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--gray-light); padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 0.5px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafaf8; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge.green { background: var(--green-light); color: var(--green-dark); }
+.badge.amber { background: var(--amber-light); color: var(--amber); }
+.badge.blue { background: var(--blue-light); color: var(--blue); }
+.badge.red { background: var(--red-light); color: var(--red); }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+.field textarea { resize: vertical; min-height: 70px; }
+
+/* LOADING */
+.loading { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+.spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
+
+/* SUMMARY BOXES */
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.summary-box { border-radius: var(--radius); padding: 14px 16px; }
+.summary-box.green { background: var(--green-light); border: 1px solid #9FE1CB; }
+.summary-box.amber { background: var(--amber-light); border: 1px solid #FAC775; }
+.summary-box.blue { background: var(--blue-light); border: 1px solid #B5D4F4; }
+.summary-box h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.summary-box.green h4 { color: var(--green-dark); }
+.summary-box.amber h4 { color: var(--amber); }
+.summary-box.blue h4 { color: var(--blue); }
+.summary-box p { font-size: 22px; font-weight: 700; }
+.summary-box.green p { color: var(--green-dark); }
+.summary-box.amber p { color: var(--amber); }
+.summary-box.blue p { color: var(--blue); }
+.summary-box span { font-size: 12px; color: var(--text-muted); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.toast.success { background: var(--green-dark); }
+.toast.error { background: var(--red); }
+
+/* QUICK DATE PILLS */
+.qd-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.qd-pill { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text-muted); }
+.qd-pill:hover, .qd-pill.active { background: var(--green-light); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+
+/* TABS */
+.hidden { display: none; }
+
+/* MOBILE — hide Rate, GST%, Invoice, Unit from dispatch table on small screens */
+@media (max-width: 768px) {
+  .disp-rate, .disp-gst, .disp-inv, .disp-unit { display: none !important; }
+  .main { padding: 10px; }
+  .nav { overflow-x: auto; white-space: nowrap; }
+}
+
+/* PRINT */
+@media print {
+  .header, .nav, .filter-bar, .btn, .pin-btn, .cloud-status { display: none !important; }
+  .main { padding: 0; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">🍯</div>
+      <div>
+        <div class="header-title">HoneyComb DataManager v72</div>
+        <div class="header-sub">Light Weight Technology Pvt Ltd · Cloud Edition</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="cloud-status" onclick="refreshAll()" title="Click to refresh">
+        <div class="cloud-dot" id="cloudDot"></div>
+        <span id="cloudLabel">Connecting...</span>
+      </div>
+      <div style="font-size:12px;opacity:0.8;" id="lastSync">—</div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
+    <div class="nav-tab" onclick="showTab('production')">📦 Production</div>
+    <div class="nav-tab" onclick="showTab('buffer')">🔲 Buffer</div>
+    <div class="nav-tab" onclick="showTab('dispatch')">🚚 Dispatch</div>
+    <div class="nav-tab" onclick="showTab('entry')">✏️ CEO Entry</div>
+    <div class="nav-tab" onclick="showTab('hccore')">📦 HC Core</div>
+    <div class="nav-tab" onclick="showTab('reports')">🖨️ Reports</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ===== DASHBOARD TAB ===== -->
+  <div id="tab-dashboard">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:var(--green-dark);" id="dashGreeting">Good morning, Honeycomb Martin 🌅</div>
+        <div style="font-size:13px;color:var(--text-muted);" id="dashDate"></div>
+      </div>
+      <button class="btn primary" onclick="refreshAll()">🔄 Refresh</button>
+    </div>
+
+    <div class="metrics" id="dashMetrics">
+      <div class="metric green"><div class="metric-label">Today's Boards</div><div class="metric-value" id="m-boards">—</div><div class="metric-sub">Production</div></div>
+      <div class="metric amber"><div class="metric-label">Buffer Pieces</div><div class="metric-value" id="m-buffer">—</div><div class="metric-sub">Today</div></div>
+      <div class="metric blue"><div class="metric-label">Dispatched Today</div><div class="metric-value" id="m-dispatch">—</div><div class="metric-sub">Units</div></div>
+      <div class="metric red"><div class="metric-label">Active Machines</div><div class="metric-value" id="m-machines">—</div><div class="metric-sub">Today</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📦 Today's Production — Live Feed</div>
+        <span style="font-size:12px;color:var(--text-muted);" id="prodFeedTime"></span>
+      </div>
+      <div class="card-body">
+        <div id="todayProdTable"><div class="loading"><div class="spinner"></div>Loading from cloud...</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔲 Today's Buffer — Live Feed</div></div>
+      <div class="card-body">
+        <div id="todayBufTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🚚 Today's Dispatch — Live Feed</div></div>
+      <div class="card-body">
+        <div id="todayDispTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRODUCTION TAB ===== -->
+  <div id="tab-production" class="hidden">
+    <div class="filter-bar">
+      <label>From</label>
+      <input type="date" id="prod_from" onchange="loadProduction()">
+      <label>To</label>
+      <input type="date" id="prod_to" onchange="loadProduction()">
+      <div class="qd-pills">
+        <span class="qd-pill" onclick="setRange('today','prod')">Today</span>
+        <span class="qd-pill active" onclick="setRange('week','prod')">This Week</span>
+        <span class="qd-pill" onclick="setRange('month','prod')">This Month</span>
+      </div>
+      <label>Machine</label>
+      <select id="prod_mc_filter" onchange="loadProduction()">
+        <option value="">All Machines</option>
+        <option>MC01</option><option>MC02</option><option>MC03</option><option>MC04</option>
+        <option>MC05</option><option>MC06</option><option>MC07</option><option>MC08</option>
+      </select>
+    </div>
+
+    <div class="summary-grid" id="prodSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📦 Production Log</div>
+        <button class="btn primary" onclick="printProductionReport()" style="background:var(--green);color:white;">🖨️ Print Report</button>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap" id="prodTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BUFFER TAB ===== -->
+  <div id="tab-buffer" class="hidden">
+    <div class="filter-bar">
+      <label>From</label>
+      <input type="date" id="buf_from" onchange="loadBuffer()">
+      <label>To</label>
+      <input type="date" id="buf_to" onchange="loadBuffer()">
+      <div class="qd-pills">
+        <span class="qd-pill" onclick="setRange('today','buf')">Today</span>
+        <span class="qd-pill active" onclick="setRange('week','buf')">This Week</span>
+        <span class="qd-pill" onclick="setRange('month','buf')">This Month</span>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="bufSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔲 Buffer Punching Log</div>
+        <button class="btn primary" onclick="printBufferReport()" style="background:var(--amber);color:white;">🖨️ Print Report</button>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap" id="bufTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DISPATCH TAB ===== -->
+  <div id="tab-dispatch" class="hidden">
+    <div class="filter-bar">
+      <label>From</label>
+      <input type="date" id="disp_from" onchange="loadDispatch()">
+      <label>To</label>
+      <input type="date" id="disp_to" onchange="loadDispatch()">
+      <div class="qd-pills">
+        <span class="qd-pill" onclick="setRange('today','disp')">Today</span>
+        <span class="qd-pill active" onclick="setRange('week','disp')">This Week</span>
+        <span class="qd-pill" onclick="setRange('month','disp')">This Month</span>
+      </div>
+      <label>Customer</label>
+      <select id="disp_cust_filter" onchange="loadDispatch()">
+        <option value="">All Customers</option>
+        <option>Butterfly Gandhimathi</option>
+        <option>Stanadyne India</option>
+        <option>Nefab India</option>
+        <option>MGM Varvel</option>
+        <option>Divine Foods</option>
+        <option>Poly Mak</option>
+      </select>
+    </div>
+
+    <div class="summary-grid" id="dispSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚚 Dispatch Log</div>
+        <button class="btn primary" onclick="printDispatchReport()" style="background:var(--green);color:white;">🖨️ Print Report</button>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap" id="dispTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CEO ENTRY TAB ===== -->
+  <div id="tab-entry" class="hidden">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+      <!-- CEO Production Entry -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">📦 Add Production Entry</div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>Date</label><input type="date" id="ce_prod_date"></div>
+            <div class="field"><label>Machine</label>
+              <select id="ce_prod_mc"><option>MC01</option><option>MC02</option><option>MC03</option><option>MC04</option><option>MC05</option><option>MC06</option><option>MC07</option><option>MC08</option></select>
+            </div>
+            <div class="field"><label>Shift</label>
+              <select id="ce_prod_shift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
+            </div>
+            <div class="field"><label>Product Type</label>
+              <select id="ce_prod_type"><option>HC Core Board</option><option>Renz Finished</option><option>Custom Buffer</option><option>Other</option></select>
+            </div>
+            <div class="field"><label>Customer</label>
+              <select id="ce_prod_cust"><option value="">Stock/General</option><option>Butterfly Gandhimathi</option><option>Stanadyne India</option><option>Nefab India</option><option>MGM Varvel</option><option>Divine Foods</option><option>Poly Mak</option></select>
+            </div>
+            <div class="field"><label>Boards Produced</label><input type="number" id="ce_prod_boards" placeholder="0"></div>
+            <div class="field"><label>Length mm</label><input type="number" id="ce_prod_l" placeholder="0"></div>
+            <div class="field"><label>Width mm</label><input type="number" id="ce_prod_w" placeholder="0"></div>
+            <div class="field"><label>Thickness mm</label><input type="number" id="ce_prod_t" placeholder="0"></div>
+            <div class="field"><label>Operator</label><input type="text" id="ce_prod_op" placeholder="Name"></div>
+          </div>
+          <div class="field" style="margin-top:10px;"><label>Remarks</label><textarea id="ce_prod_rem" placeholder="Notes..."></textarea></div>
+          <button class="btn primary" style="width:100%;margin-top:12px;" onclick="ceoAddProduction()">☁️ Save Production Entry</button>
+        </div>
+      </div>
+
+      <!-- CEO Dispatch Entry -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🚚 Add Dispatch Entry</div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>Date</label><input type="date" id="ce_disp_date"></div>
+            <div class="field"><label>Customer</label>
+              <select id="ce_disp_cust"><option value="">-- Select --</option><option>Butterfly Gandhimathi</option><option>Stanadyne India</option><option>Nefab India</option><option>MGM Varvel</option><option>Divine Foods</option><option>Poly Mak</option></select>
+            </div>
+            <div class="field"><label>Product Description</label><input type="text" id="ce_disp_prod" placeholder="e.g. HC Core Board 565mm"></div>
+            <div class="field"><label>Quantity</label><input type="number" id="ce_disp_qty" placeholder="0"></div>
+            <div class="field"><label>Unit</label>
+              <select id="ce_disp_unit"><option>pcs</option><option>boards</option><option>sqm</option></select>
+            </div>
+            <div class="field"><label>Rate ₹</label><input type="number" id="ce_disp_rate" placeholder="0.00" step="0.01"></div>
+            <div class="field"><label>GST %</label>
+              <select id="ce_disp_gst"><option>18</option><option>12</option><option>5</option><option>0</option></select>
+            </div>
+            <div class="field"><label>Invoice No.</label><input type="text" id="ce_disp_inv" placeholder="INV-XXX"></div>
+            <div class="field"><label>PO Number</label><input type="text" id="ce_disp_po" placeholder="PO-XXX"></div>
+          </div>
+          <div class="field" style="margin-top:10px;"><label>Remarks</label><textarea id="ce_disp_rem" placeholder="Notes..."></textarea></div>
+          <button class="btn primary" style="width:100%;margin-top:12px;background:var(--blue);border-color:var(--blue);" onclick="ceoAddDispatch()">☁️ Save Dispatch Entry</button>
+        </div>
+      </div>
+
+      <!-- CEO Buffer Entry -->
+      <div class="card" style="grid-column:1/-1;">
+        <div class="card-header"><div class="card-title">🔲 Add Buffer Punching Entry</div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>Date</label><input type="date" id="ce_buf_date"></div>
+            <div class="field"><label>Shift</label>
+              <select id="ce_buf_shift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
+            </div>
+            <div class="field"><label>Buffer Type</label>
+              <select id="ce_buf_type">
+                <option>TOP</option><option>CORNER</option><option>FRONT &amp; BACK</option>
+                <option>BOTTOM</option><option>STANADYNE</option><option>DIVINE</option>
+              </select>
+            </div>
+            <div class="field"><label>Customer</label>
+              <select id="ce_buf_cust"><option value="">-- Select --</option><option>Butterfly Gandhimathi</option><option>Stanadyne India</option><option>Nefab India</option><option>MGM Varvel</option><option>Divine Foods</option><option>Poly Mak</option></select>
+            </div>
+            <div class="field"><label>Pieces Produced</label><input type="number" id="ce_buf_pcs" placeholder="0"></div>
+            <div class="field"><label>Boards Used</label><input type="number" id="ce_buf_boards" placeholder="0" step="0.01"></div>
+            <div class="field"><label>Operator</label><input type="text" id="ce_buf_op" placeholder="Name"></div>
+          </div>
+          <div class="field" style="margin-top:10px;"><label>Remarks</label><textarea id="ce_buf_rem" placeholder="Notes..."></textarea></div>
+          <button class="btn amber" style="width:100%;margin-top:12px;" onclick="ceoAddBuffer()">☁️ Save Buffer Entry</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== HC CORE TAB ===== -->
+  <div id="tab-hccore" class="hidden">
+    <div class="filter-bar">
+      <label>From</label>
+      <input type="date" id="hc_from" onchange="loadHCCore()">
+      <label>To</label>
+      <input type="date" id="hc_to" onchange="loadHCCore()">
+      <div class="qd-pills">
+        <span class="qd-pill" onclick="setRange('today','hc')">Today</span>
+        <span class="qd-pill active" onclick="setRange('week','hc')">This Week</span>
+        <span class="qd-pill" onclick="setRange('month','hc')">This Month</span>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="hcSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📦 HC Core Stock Log</div>
+        <button class="btn primary" onclick="printHCCoreReport()" style="background:var(--green);color:white;">🖨️ Print Report</button>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap" id="hcTable"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS TAB ===== -->
+  <div id="tab-reports" class="hidden">
+    <div class="filter-bar" style="flex-wrap:wrap;gap:8px;">
+      <label>Report Period</label>
+      <input type="date" id="rpt_from">
+      <label>to</label>
+      <input type="date" id="rpt_to">
+      <span class="qd-pill" onclick="setRptMonth(0)">This Month</span>
+      <span class="qd-pill" onclick="setRptMonth(-1)">Last Month</span>
+      <span class="qd-pill" onclick="setRptMonth(-2)">2 Months Ago</span>
+      <span class="qd-pill" onclick="setRptAll()">All Data</span>
+      <button class="btn primary" onclick="generateReport()">📊 Generate Report</button>
+      <button class="btn" onclick="window.print()">🖨️ Print</button>
+    </div>
+    <div id="reportOutput"><div class="empty">Select a period above and click Generate Report</div></div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ── EDIT OVERLAY ── -->
+<div class="confirm-overlay" id="editOverlay">
+  <div class="confirm-box" style="max-width:480px;text-align:left;">
+    <h3 style="color:var(--green-dark);margin-bottom:16px;">✏️ Edit Entry</h3>
+    <input type="hidden" id="edit_table">
+    <input type="hidden" id="edit_id">
+    <div id="edit_fields"></div>
+    <div class="confirm-btns" style="margin-top:16px;">
+      <button class="btn-confirm-del" style="background:var(--green);" onclick="saveEdit()">✅ Save</button>
+      <button class="btn-confirm-cancel" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM OVERLAY ── -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>🗑️ Delete Entry?</h3>
+    <p id="confirmMsg">This will permanently delete this entry from the cloud.</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-del" onclick="confirmDelete()">Yes, Delete</button>
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL = 'https://odgjsalibpqcyjtjyouy.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZ2pzYWxpYnBxY3lqdGp5b3V5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4MDgxMzMsImV4cCI6MjA5NDM4NDEzM30.1qrk9UKYxlRsft9aUcB5uX2x723YLWQwYag4RnR_pqU';
+
+const HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer '+SB_KEY, 'Content-Type': 'application/json' };
+
+// ── Helpers ──────────────────────────────────────────
+function today() {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function toInputDate(d) { // dd/mm/yyyy → yyyy-mm-dd
+  if(!d) return '';
+  const [dd,mm,yyyy] = d.split('/');
+  return `${yyyy}-${mm}-${dd}`;
+}
+function fromInputDate(d) { // yyyy-mm-dd → dd/mm/yyyy
+  if(!d) return '';
+  const [yyyy,mm,dd] = d.split('-');
+  return `${dd}/${mm}/${yyyy}`;
+}
+function toISO(d) {
+  const [dd,mm,yyyy] = d.split('/');
+  return `${yyyy}-${mm}-${dd}`;
+}
+function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className='toast', 3500);
+}
+
+// ── Supabase fetch ────────────────────────────────────
+async function sb(table, params='') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: HEADERS });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbInsert(table, data) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method:'POST', headers: {...HEADERS, 'Prefer':'return=minimal'}, body: JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error(await r.text());
+}
+
+// ── Date range helpers ────────────────────────────────
+function setRange(range, prefix) {
+  const now = new Date();
+  let from = new Date(), to = new Date();
+  if(range==='today') { /* both = today */ }
+  else if(range==='week') { from.setDate(now.getDate()-6); }
+  else if(range==='month') { from.setDate(1); }
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById(prefix+'_from').value = fmt(from);
+  document.getElementById(prefix+'_to').value = fmt(to);
+  if(prefix==='prod') loadProduction();
+  else if(prefix==='buf') loadBuffer();
+  else if(prefix==='hc') loadHCCore();
+  else if(prefix==='disp') loadDispatch();
+}
+
+// Build date range filter for Supabase (entry_date is dd/mm/yyyy text)
+// We fetch all and filter in JS since text date format
+async function fetchDateRange(table, fromInput, toInput, extra='') {
+  // Fetch last 3 months max, filter in JS
+  const rows = await sb(table, `order=created_at.desc&limit=2000${extra}`);
+  if(!fromInput && !toInput) return rows;
+  const from = fromInput ? new Date(fromInput) : new Date('2020-01-01');
+  const to = toInput ? new Date(toInput) : new Date();
+  to.setHours(23,59,59);
+  return rows.filter(r => {
+    const dateField = r.entry_date || r.dispatch_date || r.submitted_at;
+    if(!dateField) return true;
+    // Handle dd/mm/yyyy
+    let d;
+    if(dateField.includes('/')) {
+      const [dd,mm,yyyy] = dateField.split('/');
+      d = new Date(`${yyyy}-${mm}-${dd}`);
+    } else { d = new Date(dateField); }
+    return d >= from && d <= to;
+  });
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────
+const TABS = ['dashboard','production','buffer','dispatch','entry','hccore','reports'];
+function showTab(name) {
+  TABS.forEach(t => document.getElementById('tab-'+t).classList.toggle('hidden', t!==name));
+  document.querySelectorAll('.nav-tab').forEach((el,i) => el.classList.toggle('active', TABS[i]===name));
+  if(name==='production') loadProduction();
+  else if(name==='buffer') loadBuffer();
+  else if(name==='hccore') loadHCCore();
+  else if(name==='dispatch') loadDispatch();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+async function loadDashboard() {
+  const t = today();
+  // Greeting
+  const hr = new Date().getHours();
+  const greet = hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  document.getElementById('dashGreeting').textContent = (hr<12?'Good morning, Honeycomb Martin 🌅':hr<17?'Good afternoon, Honeycomb Martin ☀️':'Good evening, Honeycomb Martin 🌙');
+  document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) + ' · Live Cloud Data';
+
+  try {
+    const [prodAll, bufAll, dispAll] = await Promise.all([
+      sb('daily_production', `order=created_at.desc&limit=500`),
+      sb('buffer_punching', `order=created_at.desc&limit=500`),
+      sb('dispatch_log', `order=created_at.desc&limit=500`)
+    ]);
+    const prod = prodAll.filter(r=>r.entry_date===t);
+    const buf  = bufAll.filter(r=>r.entry_date===t);
+    const disp = dispAll.filter(r=>r.dispatch_date===t);
+
+    // Metrics
+    const totalBoards = prod.reduce((s,r)=>s+(r.boards_produced||0),0);
+    const totalBuf = buf.reduce((s,r)=>s+(r.pieces_produced||r.piecesProduced||r.pieces||0),0);
+    const totalDisp = disp.reduce((s,r)=>s+(r.quantity||0),0);
+    const machines = [...new Set(prod.map(r=>r.machine_id))].length;
+
+    document.getElementById('m-boards').textContent = totalBoards;
+    document.getElementById('m-buffer').textContent = totalBuf.toLocaleString();
+    document.getElementById('m-dispatch').textContent = totalDisp.toLocaleString();
+    document.getElementById('m-machines').textContent = machines;
+    document.getElementById('prodFeedTime').textContent = 'Updated: '+new Date().toLocaleTimeString('en-IN');
+
+    // Today Production Table
+    document.getElementById('todayProdTable').innerHTML = prod.length ? `
+      <div class="tbl-wrap"><table>
+        <tr><th>Shift</th><th>Cell</th><th>Thickness</th><th>Boards</th><th>HC Core Used</th><th>Operator</th></tr>
+        ${prod.map(r=>`<tr>
+          <td>S${r.shift||'—'}</td>
+          <td><span class="badge green">${r.cell_size||'—'}</span></td>
+          <td>${r.thickness_mm||'—'} mm</td>
+          <td style="font-weight:700;color:var(--green-dark);">${r.boards_produced||0}</td>
+          <td>${r.hc_core_used||'—'} RM</td>
+          <td>${r.operator_name||'—'}</td>
+        </tr>`).join('')}
+      </table></div>
+      <div style="margin-top:10px;font-size:13px;color:var(--text-muted);">Total: <strong>${totalBoards} boards</strong> across ${machines} machines</div>
+    ` : '<div class="empty">No production entries today yet</div>';
+
+    // Today Buffer Table
+    document.getElementById('todayBufTable').innerHTML = buf.length ? `
+      <div class="tbl-wrap"><table>
+        <tr><th>Shift</th><th>Buffer Type</th><th>Customer</th><th>Pieces</th><th>Boards Used</th><th>Operator</th></tr>
+        ${buf.map(r=>`<tr>
+          <td>S${r.shift||'—'}</td>
+          <td><span class="badge amber">${r.buffer_type||'—'}</span></td>
+          <td>${r.customer||'—'}</td>
+          <td style="font-weight:700;color:var(--amber);">${(r.pieces_produced||r.piecesProduced||r.pieces||0).toLocaleString()}</td>
+          <td>${r.boards_used||0}</td>
+          <td>${r.operator_name||'—'}</td>
+        </tr>`).join('')}
+      </table></div>
+    ` : '<div class="empty">No buffer entries today yet</div>';
+
+    // Today Dispatch Table
+    document.getElementById('todayDispTable').innerHTML = disp.length ? `
+      <div class="tbl-wrap"><table>
+        <tr><th>Customer</th><th>Product</th><th>Qty</th><th>Unit</th><th>Operator</th></tr>
+        ${disp.map(r=>`<tr>
+            <td><strong>${r.customer||'—'}</strong></td>
+            <td>${r.product_description||'—'}</td>
+            <td style="font-weight:700;color:var(--blue);">${(r.quantity||0).toLocaleString()}</td>
+            <td>${r.unit||'—'}</td>
+            <td>${r.operator_name||'—'}</td>
+          </tr>`).join('')}
+      </table></div>
+      <div style="margin-top:10px;font-size:13px;color:var(--text-muted);">Total dispatched: <strong>${totalDisp.toLocaleString()} units</strong></div>
+    ` : '<div class="empty">No dispatch entries today yet</div>';
+
+    updateCloudStatus(true);
+    // Fix loading spinners if still showing
+    ['todayProdTable','todayBufTable','todayDispTable'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el && el.innerHTML.includes('spinner')) el.innerHTML = '<div class="empty">No entries today yet</div>';
+    });
+  } catch(e) {
+    showToast('❌ Cloud error: '+e.message, 'error');
+    updateCloudStatus(false);
+    ['todayProdTable','todayBufTable','todayDispTable'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.innerHTML = '<div class="empty">Connection error — click Refresh</div>';
+    });
+  }
+}
+
+// ── PRODUCTION LOG ─────────────────────────────────────
+async function loadProduction() {
+  const from = document.getElementById('prod_from').value;
+  const to = document.getElementById('prod_to').value;
+  const mc = document.getElementById('prod_mc_filter').value;
+  document.getElementById('prodTable').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+  try {
+    let rows = await fetchDateRange('daily_production', from, to);
+    if(mc) rows = rows.filter(r=>r.machine_id===mc);
+    rows.sort((a,b)=>{ const da=toISO(a.entry_date),db=toISO(b.entry_date); return db.localeCompare(da); });
+
+    const total = rows.reduce((s,r)=>s+(r.boards_produced||0),0);
+    const byMc = {};
+    rows.forEach(r=>{
+      const mcKey = r.machine_id && r.machine_id!='null' ? r.machine_id : (r.cell_size||'Unknown');
+      byMc[mcKey]=(byMc[mcKey]||0)+(r.boards_produced||0);
+    });
+
+    document.getElementById('prodSummary').innerHTML = `
+      <div class="summary-box green"><h4>Total Boards</h4><p>${total.toLocaleString()}</p><span>${rows.length} entries</span></div>
+      <div class="summary-box amber"><h4>Top Machine</h4><p>${Object.entries(byMc).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—'}</p><span>${Object.entries(byMc).sort((a,b)=>b[1]-a[1])[0]?.[1]||0} boards</span></div>
+      <div class="summary-box blue"><h4>Machines Active</h4><p>${Object.keys(byMc).length}</p><span>in period</span></div>
+    `;
+
+    document.getElementById('prodTable').innerHTML = rows.length ? `
+      <table>
+        <tr><th>Date</th><th>Machine</th><th>Shift</th><th>Product</th><th>Customer</th><th>L×W×T (mm)</th><th>Boards</th><th>Operator</th><th>Remarks</th><th></th></tr>
+        ${rows.map(r=>`<tr>
+          <td>${r.entry_date||'—'}</td>
+          <td><span class="badge green">${r.machine_id||'—'}</span></td>
+          <td>S${r.shift||'—'}</td>
+          <td>${r.product_type||'—'}</td>
+          <td>${r.customer||'—'}</td>
+          <td style="font-size:12px;">${r.length_mm||''}×${r.width_mm||''}×${r.thickness_mm||''}</td>
+          <td style="font-weight:700;color:var(--green-dark);">${r.boards_produced||0}</td>
+          <td>${r.operator_name||'—'}</td>
+          <td style="font-size:12px;color:var(--text-muted);">${r.remarks||''}</td>
+          <td style="white-space:nowrap;">
+            <button class="edit-btn"
+              data-table="daily_production"
+              data-id="${r.id}"
+              data-date="${r.entry_date||''}"
+              data-cell="${r.cell_size||''}"
+              data-thick="${r.thickness_mm||''}"
+              data-boards="${r.boards_produced||0}"
+              data-shift="${r.shift||1}"
+              data-op="${(r.operator_name||'').replace(/"/g,'&quot;')}"
+              onclick="openEditBtn(this)">✏️</button>
+            <button class="del-btn" onclick="askDelete('daily_production','${r.id}','Board: ${r.boards_produced} boards on ${r.entry_date}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+        <tr style="background:var(--green-light);font-weight:700;">
+          <td colspan="6">TOTAL</td><td style="color:var(--green-dark);">${total.toLocaleString()}</td><td colspan="3"></td>
+        </tr>
+      </table>
+    ` : '<div class="empty">No production records in this period</div>';
+  } catch(e) { document.getElementById('prodTable').innerHTML = '<div class="empty">Error loading data</div>'; }
+}
+
+// ── BUFFER LOG ─────────────────────────────────────────
+async function loadBuffer() {
+  const from = document.getElementById('buf_from').value;
+  const to = document.getElementById('buf_to').value;
+  document.getElementById('bufTable').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+  try {
+    const rows = await fetchDateRange('buffer_punching', from, to);
+    rows.sort((a,b)=>toISO(b.entry_date).localeCompare(toISO(a.entry_date)));
+
+    const totalPcs = rows.reduce((s,r)=>s+(r.pieces_produced||0),0);
+    const byType = {};
+    rows.forEach(r=>{ byType[r.buffer_type]=(byType[r.buffer_type]||0)+(r.pieces_produced||0); });
+
+    document.getElementById('bufSummary').innerHTML = `
+      <div class="summary-box amber"><h4>Total Pieces</h4><p>${totalPcs.toLocaleString()}</p><span>${rows.length} entries</span></div>
+      <div class="summary-box green"><h4>Top Buffer Type</h4><p style="font-size:15px;">${Object.entries(byType).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—'}</p><span>${(Object.entries(byType).sort((a,b)=>b[1]-a[1])[0]?.[1]||0).toLocaleString()} pcs</span></div>
+    `;
+
+    document.getElementById('bufTable').innerHTML = rows.length ? `
+      <table>
+        <tr><th>Date</th><th>Shift</th><th>Buffer Type</th><th>Customer</th><th>Pieces</th><th>Boards Used</th><th>Operator</th><th>Remarks</th><th></th></tr>
+        ${rows.map(r=>`<tr>
+          <td>${r.entry_date||'—'}</td>
+          <td>S${r.shift||'—'}</td>
+          <td><span class="badge amber">${r.buffer_type||'—'}</span></td>
+          <td>${r.customer||'—'}</td>
+          <td style="font-weight:700;color:var(--amber);">${(r.pieces_produced||r.piecesProduced||r.pieces||0).toLocaleString()}</td>
+          <td>${r.boards_used||0}</td>
+          <td>${r.operator_name||'—'}</td>
+          <td style="font-size:12px;color:var(--text-muted);">${r.remarks||''}</td>
+          <td style="white-space:nowrap;">
+            <button class="edit-btn"
+              data-table="buffer_punching"
+              data-id="${r.id}"
+              data-date="${r.entry_date||''}"
+              data-buftype="${(r.buffer_type||'').replace(/"/g,'&quot;')}"
+              data-customer="${(r.customer||'').replace(/"/g,'&quot;')}"
+              data-pcs="${r.pieces_produced||0}"
+              data-shift="${r.shift||1}"
+              onclick="openEditBtn(this)">✏️</button>
+            <button class="del-btn" onclick="askDelete('buffer_punching','${r.id}','Buffer: ${r.buffer_type} ${r.pieces_produced} pcs on ${r.entry_date}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+        <tr style="background:var(--amber-light);font-weight:700;">
+          <td colspan="4">TOTAL</td><td style="color:var(--amber);">${totalPcs.toLocaleString()}</td><td colspan="4"></td>
+        </tr>
+      </table>
+    ` : '<div class="empty">No buffer records in this period</div>';
+  } catch(e) { document.getElementById('bufTable').innerHTML = '<div class="empty">Error loading data</div>'; }
+}
+
+// ── DISPATCH LOG ───────────────────────────────────────
+async function loadDispatch() {
+  const from = document.getElementById('disp_from').value;
+  const to = document.getElementById('disp_to').value;
+  const cust = document.getElementById('disp_cust_filter').value;
+  document.getElementById('dispTable').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+  try {
+    let rows = await fetchDateRange('dispatch_log', from, to);
+    if(cust) rows = rows.filter(r=>r.customer===cust);
+    rows.sort((a,b)=>toISO(b.dispatch_date).localeCompare(toISO(a.dispatch_date)));
+
+    const totalVal = rows.reduce((s,r)=>{
+      const val=(r.quantity||0)*(r.rate||0);
+      return s+val+val*(r.gst_percent||18)/100;
+    },0);
+    const totalQty = rows.reduce((s,r)=>s+(r.quantity||0),0);
+
+    document.getElementById('dispSummary').innerHTML = `
+      <div class="summary-box blue"><h4>Total Invoiced Value</h4><p style="font-size:18px;">${fmtINR(totalVal)}</p><span>incl. GST · ${rows.length} entries</span></div>
+      <div class="summary-box green"><h4>Total Units Dispatched</h4><p>${totalQty.toLocaleString()}</p><span>across all customers</span></div>
+    `;
+
+    document.getElementById('dispTable').innerHTML = rows.length ? `
+      <table>
+        <tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th class="disp-unit">Unit</th><th class="disp-rate">Rate</th><th class="disp-gst">GST%</th><th class="disp-inv">Invoice</th><th>Value+GST</th><th>✏️🗑️</th></tr>
+        ${rows.map(r=>{
+          const base=(r.quantity||0)*(r.rate||0);
+          const total=base+base*(r.gst_percent||18)/100;
+          return `<tr>
+            <td>${r.dispatch_date||'—'}</td>
+            <td><strong>${r.customer||'—'}</strong></td>
+            <td style="font-size:12px;">${r.product_description||'—'}</td>
+            <td style="font-weight:700;color:var(--blue);">${(r.quantity||0).toLocaleString()}</td>
+            <td class="disp-unit">${r.unit||'pcs'}</td>
+            <td class="disp-rate">${r.rate?fmtINR(r.rate):'—'}</td>
+            <td class="disp-gst">${r.gst_percent||18}%</td>
+            <td class="disp-inv" style="font-size:12px;">${r.invoice_number||'—'}</td>
+            <td style="font-weight:600;">${base?fmtINR(total):'—'}</td>
+            <td style="white-space:nowrap;">
+              <button class="edit-btn"
+                data-table="dispatch_log"
+                data-id="${r.id}"
+                data-date="${r.dispatch_date||''}"
+                data-customer="${(r.customer||'').replace(/"/g,'&quot;')}"
+                data-product="${(r.product_description||'').replace(/"/g,'&quot;')}"
+                data-qty="${r.quantity||0}"
+                data-unit="${r.unit||'pcs'}"
+                data-inv="${r.invoice_number||''}"
+                onclick="openEditBtn(this)">✏️</button>
+              <button class="del-btn" onclick="askDelete('dispatch_log','${r.id}','Dispatch: ${r.customer} ${r.quantity} ${r.unit||'pcs'} on ${r.dispatch_date}')">🗑️</button>
+            </td>
+          </tr>`;
+        }).join('')}
+        <tr style="background:var(--blue-light);font-weight:700;">
+          <td colspan="3">TOTAL</td><td style="color:var(--blue);">${totalQty.toLocaleString()}</td>
+          <td colspan="4"></td><td style="color:var(--blue);">${fmtINR(totalVal)}</td><td></td>
+        </tr>
+      </table>
+    ` : '<div class="empty">No dispatch records in this period</div>';
+  } catch(e) { document.getElementById('dispTable').innerHTML = '<div class="empty">Error loading data</div>'; }
+}
+
+// ── CEO ENTRIES ─────────────────────────────────────────
+async function ceoAddProduction() {
+  const boards = parseInt(document.getElementById('ce_prod_boards').value)||0;
+  const dateRaw = document.getElementById('ce_prod_date').value;
+  const date = dateRaw ? fromInputDate(dateRaw) : today();
+  if(!boards) { showToast('⚠️ Enter boards produced','error'); return; }
+  try {
+    await sbInsert('daily_production', {
+      entry_date: date, machine_id: document.getElementById('ce_prod_mc').value,
+      shift: document.getElementById('ce_prod_shift').value,
+      product_type: document.getElementById('ce_prod_type').value,
+      customer: document.getElementById('ce_prod_cust').value,
+      length_mm: parseFloat(document.getElementById('ce_prod_l').value)||null,
+      width_mm: parseFloat(document.getElementById('ce_prod_w').value)||null,
+      thickness_mm: parseFloat(document.getElementById('ce_prod_t').value)||null,
+      boards_produced: boards, operator_name: document.getElementById('ce_prod_op').value,
+      remarks: document.getElementById('ce_prod_rem').value
+    });
+    showToast('✅ Production entry saved!','success');
+    document.getElementById('ce_prod_boards').value='';
+  } catch(e) { showToast('❌ '+e.message,'error'); }
+}
+
+async function ceoAddDispatch() {
+  const qty = parseInt(document.getElementById('ce_disp_qty').value)||0;
+  const cust = document.getElementById('ce_disp_cust').value;
+  if(!qty||!cust) { showToast('⚠️ Fill customer and quantity','error'); return; }
+  try {
+    await sbInsert('dispatch_log', {
+      dispatch_date: (() => { const d=document.getElementById('ce_disp_date').value; return d?fromInputDate(d):today(); })(),
+      customer: cust, product_description: document.getElementById('ce_disp_prod').value,
+      quantity: qty, unit: document.getElementById('ce_disp_unit').value,
+      rate: parseFloat(document.getElementById('ce_disp_rate').value)||null,
+      gst_percent: parseFloat(document.getElementById('ce_disp_gst').value)||18,
+      invoice_number: document.getElementById('ce_disp_inv').value,
+      po_number: document.getElementById('ce_disp_po').value,
+      remarks: document.getElementById('ce_disp_rem').value
+    });
+    showToast('✅ Dispatch entry saved!','success');
+    document.getElementById('ce_disp_qty').value='';
+  } catch(e) { showToast('❌ '+e.message,'error'); }
+}
+
+// ── REPORTS ─────────────────────────────────────────────
+function setRptMonth(offset) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + offset);
+  const y = d.getFullYear();
+  const m = d.getMonth();
+  const from = new Date(y, m, 1);
+  const to = new Date(y, m+1, 0);
+  document.getElementById('rpt_from').value = from.toISOString().split('T')[0];
+  document.getElementById('rpt_to').value = to.toISOString().split('T')[0];
+  generateReport();
+}
+function setRptAll() {
+  document.getElementById('rpt_from').value = '2026-04-01';
+  document.getElementById('rpt_to').value = new Date().toISOString().split('T')[0];
+  generateReport();
+}
+async function generateReport() {
+  const from = document.getElementById('rpt_from').value;
+  const to = document.getElementById('rpt_to').value;
+  if(!from||!to) { showToast('Select date range first','error'); return; }
+  document.getElementById('reportOutput').innerHTML = '<div class="loading"><div class="spinner"></div>Generating report...</div>';
+  try {
+    const [prod, buf, disp] = await Promise.all([
+      fetchDateRange('daily_production', from, to),
+      fetchDateRange('buffer_punching', from, to),
+      fetchDateRange('dispatch_log', from, to)
+    ]);
+    const totalBoards = prod.reduce((s,r)=>s+(r.boards_produced||0),0);
+    const totalBuf = buf.reduce((s,r)=>s+(r.pieces_produced||r.piecesProduced||r.pieces||0),0);
+    const totalVal = disp.reduce((s,r)=>{const b=(r.quantity||0)*(r.rate||0);return s+b+b*(r.gst_percent||18)/100;},0);
+
+    // Customer-wise dispatch
+    const custDisp = {};
+    disp.forEach(r=>{ custDisp[r.customer]=(custDisp[r.customer]||0)+(r.quantity||0); });
+
+    document.getElementById('reportOutput').innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header"><div class="card-title">📊 Summary Report — ${fromInputDate(from)} to ${fromInputDate(to)}</div></div>
+        <div class="card-body">
+          <div class="metrics" style="margin-bottom:16px;">
+            <div class="metric green"><div class="metric-label">Total Boards</div><div class="metric-value">${totalBoards.toLocaleString()}</div></div>
+            <div class="metric amber"><div class="metric-label">Buffer Pieces</div><div class="metric-value">${totalBuf.toLocaleString()}</div></div>
+            <div class="metric blue"><div class="metric-label">Invoice Value</div><div class="metric-value" style="font-size:18px;">${fmtINR(totalVal)}</div></div>
+          </div>
+          <h4 style="margin-bottom:10px;font-size:13px;color:var(--text-muted);text-transform:uppercase;">Customer-wise Dispatch</h4>
+          <table style="width:100%;">
+            <tr><th>Customer</th><th>Units</th></tr>
+            ${Object.entries(custDisp).sort((a,b)=>b[1]-a[1]).map(([c,q])=>`<tr><td>${c}</td><td style="font-weight:600;">${q.toLocaleString()}</td></tr>`).join('')}
+          </table>
+        </div>
+      </div>
+    `;
+  } catch(e) { document.getElementById('reportOutput').innerHTML = '<div class="empty">Error generating report</div>'; }
+}
+
+// ── CEO BUFFER ENTRY ─────────────────────────────────────
+async function ceoAddBuffer() {
+  const pcs = parseInt(document.getElementById('ce_buf_pcs').value)||0;
+  const cust = document.getElementById('ce_buf_cust').value;
+  if(!pcs) { showToast('⚠️ Enter pieces produced','error'); return; }
+  const dateRaw = document.getElementById('ce_buf_date').value;
+  const date = dateRaw ? fromInputDate(dateRaw) : today();
+  try {
+    await sbInsert('buffer_punching', {
+      entry_date: date,
+      shift: document.getElementById('ce_buf_shift').value,
+      buffer_type: document.getElementById('ce_buf_type').value,
+      customer: cust,
+      pieces_produced: pcs,
+      boards_used: parseFloat(document.getElementById('ce_buf_boards').value)||null,
+      operator_name: document.getElementById('ce_buf_op').value,
+      remarks: document.getElementById('ce_buf_rem').value
+    });
+    showToast('✅ Buffer entry saved!','success');
+    document.getElementById('ce_buf_pcs').value='';
+    document.getElementById('ce_buf_boards').value='';
+  } catch(e) { showToast('❌ '+e.message,'error'); }
+}
+
+// ── HC CORE LOG ────────────────────────────────────────
+async function loadHCCore() {
+  const from = document.getElementById('hc_from').value;
+  const to = document.getElementById('hc_to').value;
+  document.getElementById('hcTable').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+  try {
+    const allRows = await sb('hc_core_stock','order=created_at.desc&limit=500');
+    const fromDisp = from ? fromInputDate(from) : null;
+    const toDisp = to ? fromInputDate(to) : null;
+    let rows = allRows.filter(r => {
+      const d = r.entry_date;
+      if(!d) return false;
+      if(fromDisp && toISO(d) < toISO(fromDisp)) return false;
+      if(toDisp && toISO(d) > toISO(toDisp)) return false;
+      return true;
+    });
+    rows.sort((a,b)=>toISO(b.entry_date).localeCompare(toISO(a.entry_date)));
+
+    const totalQty = rows.reduce((s,r)=>s+(parseFloat(r.quantity)||0),0);
+    const by15 = rows.filter(r=>r.cell_size==='15mm').reduce((s,r)=>s+(parseFloat(r.quantity)||0),0);
+    const by21 = rows.filter(r=>r.cell_size==='21mm').reduce((s,r)=>s+(parseFloat(r.quantity)||0),0);
+
+    document.getElementById('hcSummary').innerHTML = `
+      <div class="summary-box green"><h4>Total HC Core Received</h4><p>${totalQty.toLocaleString()}</p><span>${rows.length} entries</span></div>
+      <div class="summary-box amber"><h4>15mm Cell</h4><p>${by15.toLocaleString()}</p><span>boards received</span></div>
+      <div class="summary-box blue"><h4>21mm Cell</h4><p>${by21.toLocaleString()}</p><span>boards received</span></div>
+    `;
+
+    document.getElementById('hcTable').innerHTML = rows.length ? `
+      <table>
+        <tr><th>Date</th><th>Cell Size</th><th>Thickness (mm)</th><th>Quantity</th><th>Supplier</th><th>Operator</th><th>Remarks</th><th></th></tr>
+        ${rows.map(r=>`<tr>
+          <td>${r.entry_date||'—'}</td>
+          <td><span class="badge green">${r.cell_size||'—'}</span></td>
+          <td>${r.thickness_mm||'—'} mm</td>
+          <td style="font-weight:700;color:var(--green-dark);">${parseFloat(r.quantity||0).toLocaleString()}</td>
+          <td>${r.supplier||'—'}</td>
+          <td>${r.operator_name||'—'}</td>
+          <td style="font-size:12px;color:var(--text-muted);">${r.remarks||''}</td>
+          <td style="white-space:nowrap;">
+            <button class="edit-btn"
+              data-table="hc_core_stock"
+              data-id="${r.id}"
+              data-date="${r.entry_date||''}"
+              data-cell="${r.cell_size||''}"
+              data-thick="${r.thickness_mm||''}"
+              data-qty="${r.quantity||0}"
+              data-supplier="${(r.supplier||'').replace(/"/g,'&quot;')}"
+              onclick="openEditBtn(this)">✏️</button>
+            <button class="del-btn" onclick="askDelete('hc_core_stock','${r.id}','HC Core: ${r.quantity} boards on ${r.entry_date}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+        <tr style="background:var(--green-light);font-weight:700;">
+          <td colspan="3">TOTAL</td>
+          <td style="color:var(--green-dark);">${totalQty.toLocaleString()}</td>
+          <td colspan="4"></td>
+        </tr>
+      </table>
+    ` : '<div class="empty">No HC Core records in this period</div>';
+  } catch(e) { document.getElementById('hcTable').innerHTML = '<div class="empty">Error loading data</div>'; }
+}
+
+// ── PRINT HC CORE REPORT ─────────────────────────────────
+function printHCCoreReport() {
+  const from = document.getElementById('hc_from').value;
+  const to = document.getElementById('hc_to').value;
+  const fromDisp = from ? fromInputDate(from) : '—';
+  const toDisp = to ? fromInputDate(to) : '—';
+  const tbl = document.querySelector('#hcTable table');
+  if(!tbl) { showToast('No HC Core data to print','error'); return; }
+  const totalQty = document.querySelector('#hcSummary .summary-box.green p')?.textContent || '—';
+  const by15 = document.querySelector('#hcSummary .summary-box.amber p')?.textContent || '—';
+  const by21 = document.querySelector('#hcSummary .summary-box.blue p')?.textContent || '—';
+  const printWin = window.open('','_blank','width=900,height=700');
+  printWin.document.write(`<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>LWT HC Core Stock Report — ${fromDisp} to ${toDisp}</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Arial,sans-serif; color:#2C2C2A; padding:30px; font-size:13px; }
+.letterhead { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #1D9E75; padding-bottom:16px; margin-bottom:20px; }
+.company-name { font-size:22px; font-weight:700; color:#0F6E56; }
+.company-sub { font-size:11px; color:#888780; margin-top:3px; }
+.company-info { font-size:11px; color:#888780; text-align:right; line-height:1.6; }
+.report-title { text-align:center; margin-bottom:20px; }
+.report-title h2 { font-size:18px; color:#0F6E56; }
+.report-title p { font-size:12px; color:#888780; margin-top:4px; }
+.summary-row { display:flex; gap:16px; margin-bottom:20px; }
+.summary-box { flex:1; border:1px solid #D3D1C7; border-radius:8px; padding:12px 16px; }
+.summary-box h4 { font-size:10px; text-transform:uppercase; color:#888780; margin-bottom:4px; }
+.summary-box p { font-size:20px; font-weight:700; color:#0F6E56; }
+table { width:100%; border-collapse:collapse; margin-bottom:20px; }
+th { background:#0F6E56; color:white; padding:8px 10px; text-align:left; font-size:11px; }
+td { padding:7px 10px; border-bottom:1px solid #F0F0EC; font-size:12px; }
+tr:nth-child(even) { background:#F8F8F6; }
+.del-btn { display:none!important; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#E1F5EE; color:#0F6E56; }
+.footer { border-top:2px solid #1D9E75; padding-top:14px; display:flex; justify-content:space-between; font-size:11px; color:#888780; margin-top:20px; }
+.sign-box { text-align:center; border-top:1px solid #888780; padding-top:8px; width:180px; font-size:11px; }
+@media print { body { padding:15px; } }
+</style></head><body>
+<div class="letterhead">
+  <div>
+    <div class="company-name">🍯 Light Weight Technology Pvt Ltd</div>
+    <div class="company-sub">Don't Kill Trees for our Comfort</div>
+    <div class="company-sub" style="margin-top:4px;">GST: 33AAFCH4177B1ZX</div>
+  </div>
+  <div class="company-info">Thirumazhisai, Chennai, Tamil Nadu<br>📧 martin@lwtech.in<br>📞 +91 70103 24461<br>🌐 www.lighttechnology.in</div>
+</div>
+<div class="report-title">
+  <h2>📦 HC Core Stock Report</h2>
+  <p>Period: <strong>${fromDisp}</strong> to <strong>${toDisp}</strong> &nbsp;|&nbsp; Generated: ${today()}</p>
+</div>
+<div class="summary-row">
+  <div class="summary-box"><h4>Total HC Core Received</h4><p>${totalQty}</p></div>
+  <div class="summary-box"><h4>15mm Cell</h4><p>${by15}</p></div>
+  <div class="summary-box"><h4>21mm Cell</h4><p>${by21}</p></div>
+</div>
+${tbl.outerHTML}
+<div class="footer">
+  <div><p><strong>Light Weight Technology Pvt Ltd</strong></p><p>Thirumazhisai, Chennai — 600124</p><p>Computer generated report</p></div>
+  <div style="display:flex;gap:40px;">
+    <div class="sign-box">Prepared by</div>
+    <div class="sign-box">Authorized Signatory</div>
+  </div>
+</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`);
+  printWin.document.close();
+}
+
+// ── PRINT PRODUCTION REPORT ────────────────────────────
+function printProductionReport() {
+  const from = document.getElementById('prod_from').value;
+  const to = document.getElementById('prod_to').value;
+  const fromDisp = from ? fromInputDate(from) : '—';
+  const toDisp = to ? fromInputDate(to) : '—';
+  const tbl = document.querySelector('#prodTable table');
+  if(!tbl) { showToast('No production data to print','error'); return; }
+  const totalBoards = document.querySelector('#prodSummary .summary-box.green p')?.textContent || '—';
+  const topMachine = document.querySelector('#prodSummary .summary-box.amber p')?.textContent || '—';
+  const entries = document.querySelector('#prodSummary .summary-box.green span')?.textContent || '';
+  const printWin = window.open('','_blank','width=900,height=700');
+  printWin.document.write(`<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>LWT Board Production Report — ${fromDisp} to ${toDisp}</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Arial,sans-serif; color:#2C2C2A; padding:30px; font-size:13px; }
+.letterhead { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #1D9E75; padding-bottom:16px; margin-bottom:20px; }
+.company-name { font-size:22px; font-weight:700; color:#0F6E56; }
+.company-sub { font-size:11px; color:#888780; margin-top:3px; }
+.company-info { font-size:11px; color:#888780; text-align:right; line-height:1.6; }
+.report-title { text-align:center; margin-bottom:20px; }
+.report-title h2 { font-size:18px; color:#0F6E56; }
+.report-title p { font-size:12px; color:#888780; margin-top:4px; }
+.summary-row { display:flex; gap:16px; margin-bottom:20px; }
+.summary-box { flex:1; border:1px solid #D3D1C7; border-radius:8px; padding:12px 16px; }
+.summary-box h4 { font-size:10px; text-transform:uppercase; color:#888780; margin-bottom:4px; }
+.summary-box p { font-size:20px; font-weight:700; color:#0F6E56; }
+table { width:100%; border-collapse:collapse; margin-bottom:20px; }
+th { background:#0F6E56; color:white; padding:8px 10px; text-align:left; font-size:11px; }
+td { padding:7px 10px; border-bottom:1px solid #F0F0EC; font-size:12px; }
+tr:nth-child(even) { background:#F8F8F6; }
+.del-btn { display:none!important; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#E1F5EE; color:#0F6E56; }
+.footer { border-top:2px solid #1D9E75; padding-top:14px; display:flex; justify-content:space-between; font-size:11px; color:#888780; margin-top:20px; }
+.sign-box { text-align:center; border-top:1px solid #888780; padding-top:8px; width:180px; font-size:11px; }
+@media print { body { padding:15px; } }
+</style></head><body>
+<div class="letterhead">
+  <div>
+    <div class="company-name">🍯 Light Weight Technology Pvt Ltd</div>
+    <div class="company-sub">Don't Kill Trees for our Comfort</div>
+    <div class="company-sub" style="margin-top:4px;">GST: 33AAFCH4177B1ZX</div>
+  </div>
+  <div class="company-info">Thirumazhisai, Chennai, Tamil Nadu<br>📧 martin@lwtech.in<br>📞 +91 70103 24461<br>🌐 www.lighttechnology.in</div>
+</div>
+<div class="report-title">
+  <h2>🪵 Board Production Report</h2>
+  <p>Period: <strong>${fromDisp}</strong> to <strong>${toDisp}</strong> &nbsp;|&nbsp; Generated: ${today()}</p>
+</div>
+<div class="summary-row">
+  <div class="summary-box"><h4>Total Boards Produced</h4><p>${totalBoards}</p></div>
+  <div class="summary-box"><h4>Top Machine / Cell</h4><p style="font-size:16px;">${topMachine}</p></div>
+  <div class="summary-box"><h4>Total Entries</h4><p>${entries}</p></div>
+</div>
+${tbl.outerHTML}
+<div class="footer">
+  <div><p><strong>Light Weight Technology Pvt Ltd</strong></p><p>Thirumazhisai, Chennai — 600124</p><p>Computer generated report</p></div>
+  <div style="display:flex;gap:40px;">
+    <div class="sign-box">Prepared by</div>
+    <div class="sign-box">Authorized Signatory</div>
+  </div>
+</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`);
+  printWin.document.close();
+}
+
+// ── PRINT BUFFER REPORT ─────────────────────────────────
+function printBufferReport() {
+  const from = document.getElementById('buf_from').value;
+  const to = document.getElementById('buf_to').value;
+  const fromDisp = from ? fromInputDate(from) : '—';
+  const toDisp = to ? fromInputDate(to) : '—';
+  const tbl = document.querySelector('#bufTable table');
+  if(!tbl) { showToast('No buffer data to print','error'); return; }
+  const totalPcs = document.querySelector('#bufSummary .summary-box.amber p')?.textContent || '—';
+  const topType = document.querySelector('#bufSummary .summary-box.green p')?.textContent || '—';
+  const entries = document.querySelector('#bufSummary .summary-box.amber span')?.textContent || '';
+  const printWin = window.open('','_blank','width=900,height=700');
+  printWin.document.write(`<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>LWT Buffer Production Report — ${fromDisp} to ${toDisp}</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Arial,sans-serif; color:#2C2C2A; padding:30px; font-size:13px; }
+.letterhead { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #F57F17; padding-bottom:16px; margin-bottom:20px; }
+.company-name { font-size:22px; font-weight:700; color:#0F6E56; }
+.company-sub { font-size:11px; color:#888780; margin-top:3px; }
+.company-info { font-size:11px; color:#888780; text-align:right; line-height:1.6; }
+.report-title { text-align:center; margin-bottom:20px; }
+.report-title h2 { font-size:18px; color:#F57F17; }
+.report-title p { font-size:12px; color:#888780; margin-top:4px; }
+.summary-row { display:flex; gap:16px; margin-bottom:20px; }
+.summary-box { flex:1; border:1px solid #D3D1C7; border-radius:8px; padding:12px 16px; }
+.summary-box h4 { font-size:10px; text-transform:uppercase; color:#888780; margin-bottom:4px; }
+.summary-box p { font-size:20px; font-weight:700; color:#F57F17; }
+table { width:100%; border-collapse:collapse; margin-bottom:20px; }
+th { background:#F57F17; color:white; padding:8px 10px; text-align:left; font-size:11px; }
+td { padding:7px 10px; border-bottom:1px solid #F0F0EC; font-size:12px; }
+tr:nth-child(even) { background:#FFF8F0; }
+.del-btn { display:none!important; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#FFF8E1; color:#F57F17; }
+.footer { border-top:2px solid #F57F17; padding-top:14px; display:flex; justify-content:space-between; font-size:11px; color:#888780; margin-top:20px; }
+.sign-box { text-align:center; border-top:1px solid #888780; padding-top:8px; width:180px; font-size:11px; }
+@media print { body { padding:15px; } }
+</style></head><body>
+<div class="letterhead">
+  <div>
+    <div class="company-name">🍯 Light Weight Technology Pvt Ltd</div>
+    <div class="company-sub">Don't Kill Trees for our Comfort</div>
+    <div class="company-sub" style="margin-top:4px;">GST: 33AAFCH4177B1ZX</div>
+  </div>
+  <div class="company-info">Thirumazhisai, Chennai, Tamil Nadu<br>📧 martin@lwtech.in<br>📞 +91 70103 24461<br>🌐 www.lighttechnology.in</div>
+</div>
+<div class="report-title">
+  <h2>🔲 Buffer Punching Report</h2>
+  <p>Period: <strong>${fromDisp}</strong> to <strong>${toDisp}</strong> &nbsp;|&nbsp; Generated: ${today()}</p>
+</div>
+<div class="summary-row">
+  <div class="summary-box"><h4>Total Pieces Produced</h4><p>${totalPcs}</p></div>
+  <div class="summary-box"><h4>Top Buffer Type</h4><p style="font-size:16px;">${topType}</p></div>
+  <div class="summary-box"><h4>Total Entries</h4><p>${entries}</p></div>
+</div>
+${tbl.outerHTML}
+<div class="footer">
+  <div><p><strong>Light Weight Technology Pvt Ltd</strong></p><p>Thirumazhisai, Chennai — 600124</p><p>Computer generated report</p></div>
+  <div style="display:flex;gap:40px;">
+    <div class="sign-box">Prepared by</div>
+    <div class="sign-box">Authorized Signatory</div>
+  </div>
+</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`);
+  printWin.document.close();
+}
+
+// ── PRINT DISPATCH REPORT ──────────────────────────────
+function printDispatchReport() {
+  const from = document.getElementById('disp_from').value;
+  const to = document.getElementById('disp_to').value;
+  const fromDisp = from ? fromInputDate(from) : '—';
+  const toDisp = to ? fromInputDate(to) : '—';
+
+  // Get current table data
+  const rows = document.querySelectorAll('#dispTable table tr');
+  if(!rows.length) { showToast('No dispatch data to print','error'); return; }
+
+  // Build print HTML
+  const printWin = window.open('','_blank','width=900,height=700');
+  
+  // Get summary values
+  const totalVal = document.querySelector('#dispSummary .summary-box.blue p')?.textContent || '—';
+  const totalQty = document.querySelector('#dispSummary .summary-box.green p')?.textContent || '—';
+  const entries = document.querySelector('#dispSummary .summary-box.blue span')?.textContent || '';
+
+  // Get table HTML
+  const tbl = document.querySelector('#dispTable table');
+  const tblHTML = tbl ? tbl.outerHTML : '<p>No data</p>';
+
+  printWin.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LWT Dispatch Report — ${fromDisp} to ${toDisp}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; color: #2C2C2A; padding: 30px; font-size: 13px; }
+  
+  .letterhead { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1D9E75; padding-bottom: 16px; margin-bottom: 20px; }
+  .company-name { font-size: 22px; font-weight: 700; color: #0F6E56; }
+  .company-sub { font-size: 11px; color: #888780; margin-top: 3px; }
+  .company-info { font-size: 11px; color: #888780; text-align: right; line-height: 1.6; }
+  
+  .report-title { text-align: center; margin-bottom: 20px; }
+  .report-title h2 { font-size: 18px; color: #0F6E56; }
+  .report-title p { font-size: 12px; color: #888780; margin-top: 4px; }
+  
+  .summary-row { display: flex; gap: 16px; margin-bottom: 20px; }
+  .summary-box { flex: 1; border: 1px solid #D3D1C7; border-radius: 8px; padding: 12px 16px; }
+  .summary-box h4 { font-size: 10px; text-transform: uppercase; color: #888780; margin-bottom: 4px; }
+  .summary-box p { font-size: 20px; font-weight: 700; color: #0F6E56; }
+  
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th { background: #0F6E56; color: white; padding: 8px 10px; text-align: left; font-size: 11px; }
+  td { padding: 7px 10px; border-bottom: 1px solid #F0F0EC; font-size: 12px; }
+  tr:nth-child(even) { background: #F8F8F6; }
+  .del-btn { display: none !important; }
+  
+  .footer { border-top: 2px solid #1D9E75; padding-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #888780; margin-top: 20px; }
+  .sign-box { text-align: center; border-top: 1px solid #888780; padding-top: 8px; width: 180px; font-size: 11px; }
+  
+  @media print {
+    body { padding: 15px; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="letterhead">
+  <div>
+    <div class="company-name">🍯 Light Weight Technology Pvt Ltd</div>
+    <div class="company-sub">Don't Kill Trees for our Comfort</div>
+    <div class="company-sub" style="margin-top:4px;">GST: 33AAFCH4177B1ZX</div>
+  </div>
+  <div class="company-info">
+    Thirumazhisai, Chennai, Tamil Nadu<br>
+    📧 martin@lwtech.in<br>
+    📞 +91 70103 24461<br>
+    🌐 www.lighttechnology.in
+  </div>
+</div>
+
+<div class="report-title">
+  <h2>📦 Dispatch Report</h2>
+  <p>Period: <strong>${fromDisp}</strong> to <strong>${toDisp}</strong> &nbsp;|&nbsp; Generated: ${today()}</p>
+</div>
+
+<div class="summary-row">
+  <div class="summary-box">
+    <h4>Total Units Dispatched</h4>
+    <p>${totalQty}</p>
+  </div>
+  <div class="summary-box">
+    <h4>Invoice Value (incl. GST)</h4>
+    <p>${totalVal}</p>
+  </div>
+  <div class="summary-box">
+    <h4>Entries</h4>
+    <p>${entries.split('·')[0].trim()}</p>
+  </div>
+</div>
+
+${tblHTML}
+
+<div class="footer">
+  <div>
+    <p><strong>Light Weight Technology Pvt Ltd</strong></p>
+    <p>Thirumazhisai, Chennai — 600124</p>
+    <p>This is a computer generated report</p>
+  </div>
+  <div style="display:flex;gap:40px;">
+    <div class="sign-box">Prepared by</div>
+    <div class="sign-box">Authorized Signatory</div>
+  </div>
+</div>
+
+<script>window.onload=()=>window.print();<\/script>
+</body>
+</html>`);
+  printWin.document.close();
+}
+
+// ── EDIT ENTRY ─────────────────────────────────────────
+function openEditBtn(btn) {
+  const table = btn.dataset.table;
+  const id = btn.dataset.id;
+  document.getElementById('edit_table').value = table;
+  document.getElementById('edit_id').value = id;
+
+  // Build fields based on table
+  let fields = [];
+  if(table==='dispatch_log') {
+    fields = [
+      {key:'dispatch_date', label:'Date (dd/mm/yyyy)', val:btn.dataset.date},
+      {key:'customer', label:'Customer', val:btn.dataset.customer},
+      {key:'product_description', label:'Product', val:btn.dataset.product},
+      {key:'quantity', label:'Quantity', val:btn.dataset.qty},
+      {key:'unit', label:'Unit', val:btn.dataset.unit},
+      {key:'invoice_number', label:'Invoice No.', val:btn.dataset.inv},
+    ];
+  } else if(table==='buffer_punching') {
+    fields = [
+      {key:'entry_date', label:'Date (dd/mm/yyyy)', val:btn.dataset.date},
+      {key:'shift', label:'Shift (1/2/3)', val:btn.dataset.shift},
+      {key:'buffer_type', label:'Buffer Type', val:btn.dataset.buftype},
+      {key:'customer', label:'Customer', val:btn.dataset.customer},
+      {key:'pieces_produced', label:'Pieces Produced', val:btn.dataset.pcs},
+    ];
+  } else if(table==='daily_production') {
+    fields = [
+      {key:'entry_date', label:'Date (dd/mm/yyyy)', val:btn.dataset.date},
+      {key:'shift', label:'Shift (1/2/3)', val:btn.dataset.shift},
+      {key:'cell_size', label:'Cell Size (15mm/21mm)', val:btn.dataset.cell},
+      {key:'thickness_mm', label:'Thickness (mm)', val:btn.dataset.thick},
+      {key:'boards_produced', label:'Boards Produced', val:btn.dataset.boards},
+      {key:'operator_name', label:'Operator', val:btn.dataset.op},
+    ];
+  } else if(table==='hc_core_stock') {
+    fields = [
+      {key:'entry_date', label:'Date (dd/mm/yyyy)', val:btn.dataset.date},
+      {key:'cell_size', label:'Cell Size (15mm/21mm)', val:btn.dataset.cell},
+      {key:'thickness_mm', label:'Thickness (mm)', val:btn.dataset.thick},
+      {key:'quantity', label:'Quantity (boards)', val:btn.dataset.qty},
+      {key:'supplier', label:'Supplier', val:btn.dataset.supplier},
+    ];
+  }
+
+  const html = fields.map(f=>`
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">${f.label}</label>
+      <input type="text" data-key="${f.key}" value="${f.val||''}"
+        style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;">
+    </div>`).join('');
+
+  document.getElementById('edit_fields').innerHTML = html;
+  document.getElementById('editOverlay').classList.add('open');
+}
+function openEdit(table,id,data){} // legacy stub
+function closeEdit() {
+  document.getElementById('editOverlay').classList.remove('open');
+}
+async function saveEdit() {
+  const table = document.getElementById('edit_table').value;
+  const id = document.getElementById('edit_id').value;
+  const inputs = document.querySelectorAll('#edit_fields input');
+  const data = {};
+  inputs.forEach(inp => { data[inp.dataset.key] = inp.value; });
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...HEADERS, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error(await r.text());
+    showToast('✅ Entry updated!', 'success');
+    closeEdit();
+    if(table==='daily_production') loadProduction();
+    else if(table==='buffer_punching') loadBuffer();
+    else if(table==='dispatch_log') loadDispatch();
+    else if(table==='hc_core_stock') loadHCCore();
+  } catch(e) { showToast('❌ Update failed: '+e.message, 'error'); }
+}
+
+// ── DELETE ENTRY ───────────────────────────────────────
+let _delTable = null, _delId = null;
+
+function askDelete(table, id, desc) {
+  _delTable = table; _delId = id;
+  document.getElementById('confirmMsg').textContent = `Delete: "${desc}"? This cannot be undone.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  _delTable = null; _delId = null;
+}
+async function confirmDelete() {
+  if(!_delTable || !_delId) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${_delTable}?id=eq.${_delId}`, {
+      method: 'DELETE',
+      headers: { ...HEADERS, 'Prefer': 'return=minimal' }
+    });
+    if(!r.ok) throw new Error(await r.text());
+    showToast('✅ Entry deleted!', 'success');
+    closeConfirm();
+    // Refresh the relevant tab
+    if(_delTable==='daily_production') loadProduction();
+    else if(_delTable==='buffer_punching') loadBuffer();
+    else if(_delTable==='dispatch_log') loadDispatch();
+  } catch(e) { showToast('❌ Delete failed: '+e.message, 'error'); closeConfirm(); }
+}
+
+// ── CLOUD STATUS ──────────────────────────────────────
+function updateCloudStatus(online) {
+  document.getElementById('cloudDot').className = 'cloud-dot' + (online?'':' offline');
+  document.getElementById('cloudLabel').textContent = online ? '☁️ Live' : '❌ Offline';
+  document.getElementById('lastSync').textContent = 'Synced: '+new Date().toLocaleTimeString('en-IN');
+}
+
+function refreshAll() {
+  loadDashboard();
+  showToast('🔄 Refreshing from cloud...','');
+}
+
+function printSection(id) { window.print(); }
+
+// ── INIT ──────────────────────────────────────────────
+function init() {
+  // Set default date ranges (this week)
+  const now = new Date();
+  const weekAgo = new Date(); weekAgo.setDate(now.getDate()-6);
+  const fmt = d => d.toISOString().split('T')[0];
+  ['prod','buf','disp'].forEach(p => {
+    const f = document.getElementById(p+'_from');
+    const t = document.getElementById(p+'_to');
+    if(f) f.value = fmt(weekAgo);
+    if(t) t.value = fmt(now);
+  });
+  // CEO entry defaults
+  // Set today for date inputs (yyyy-mm-dd format for type=date)
+  const nowFmt = new Date().toISOString().split('T')[0];
+  ['ce_prod_date','ce_disp_date','ce_buf_date'].forEach(id => { const el=document.getElementById(id); if(el) el.value=nowFmt; });
+
+  loadDashboard();
+  setInterval(loadDashboard, 60000); // auto-refresh every 60 seconds
+}
+
+init();
+</script>
+</body>
+</html>
