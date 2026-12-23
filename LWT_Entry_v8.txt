@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LWT Entry v8</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #0f0e0b; color: #e8e0c8; font-family: Arial, sans-serif; min-height: 100vh; }
+.header { background: #1a1810; border-bottom: 2px solid #d4a017; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+.header-title { font-size: 1rem; font-weight: 800; color: #f0c842; }
+.header-sub { font-size: 0.65rem; color: #9a8a50; font-weight: 600; letter-spacing: 0.05em; }
+.header-date { font-size: 0.78rem; color: #f0c842; font-weight: 700; }
+.operator-bar { background: #1e1c10; border-bottom: 1px solid #3a3620; padding: 10px 16px; }
+.operator-bar label { font-size: 0.7rem; color: #d4a017; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.operator-bar select { width: 100%; background: #252318; border: 1px solid #d4a017; color: #f0c842; padding: 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 16px; }
+.main-btn { border: none; border-radius: 16px; padding: 26px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); min-height: 130px; justify-content: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.btn-green  { background: linear-gradient(145deg,#1a6b3a,#27ae60); }
+.btn-pink   { background: linear-gradient(145deg,#8b2252,#e91e8c); }
+.btn-yellow { background: linear-gradient(145deg,#7a5c00,#d4a017); }
+.btn-blue   { background: linear-gradient(145deg,#1a4a7a,#2980b9); }
+.btn-icon { font-size: 2.2rem; }
+.btn-label { font-size: 0.95rem; font-weight: 800; color: #fff; text-align: center; line-height: 1.3; }
+.btn-sub { font-size: 0.6rem; color: rgba(255,255,255,0.75); text-align: center; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 999; overflow-y: auto; padding: 16px; }
+.modal.open { display: block; }
+.modal-box { background: #1a1810; border-radius: 16px; max-width: 500px; margin: 0 auto; overflow: hidden; }
+.modal-head { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3a3620; }
+.modal-title { font-size: 1rem; font-weight: 800; }
+.modal-close { background: #252318; border: 1px solid #3a3620; color: #e8e0c8; border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; cursor: pointer; touch-action: manipulation; }
+.modal-body { padding: 16px; }
+.field-label { font-size: 0.8rem; color: #d4a017; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; margin-top: 12px; display: block; }
+select, input[type=number], input[type=text] { width: 100%; background: #252318; border: 1px solid #3a3620; color: #e8e0c8; padding: 12px; border-radius: 8px; font-size: 1rem; outline: none; -webkit-appearance: none; appearance: none; }
+input[type=number].gold { border-color: #d4a017; color: #f0c842; font-size: 1.2rem; font-weight: 700; }
+.save-btn { width: 100%; padding: 18px; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 16px; color: #fff; font-family: Arial, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; display: block; }
+.save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.save-green  { background: linear-gradient(135deg,#1a6b3a,#27ae60); }
+.save-pink   { background: linear-gradient(135deg,#8b2252,#e91e8c); }
+.save-yellow { background: linear-gradient(135deg,#7a5c00,#d4a017); }
+.save-blue   { background: linear-gradient(135deg,#1a4a7a,#2980b9); }
+/* v7 — daily material use + transport */
+.btn-teal   { background: linear-gradient(145deg,#0f5a5a,#16a085); }
+.btn-orange { background: linear-gradient(145deg,#7a3a00,#e67e22); }
+.save-teal   { background: linear-gradient(135deg,#0f5a5a,#16a085); }
+.save-orange { background: linear-gradient(135deg,#7a3a00,#e67e22); }
+.mu-row { display: grid; grid-template-columns: 1fr 110px 54px; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid #2a2818; }
+.mu-name { font-size: 0.88rem; font-weight: 700; color: #e8e0c8; line-height: 1.25; }
+.mu-name small { display: block; font-size: 0.68rem; color: #9a9070; font-weight: 400; }
+.mu-row input { padding: 10px; font-size: 1.05rem; font-weight: 700; color: #f0c842; border-color: #d4a017; text-align: right; }
+.mu-unit { font-size: 0.75rem; color: #9a9070; font-weight: 700; }
+.mu-group { font-size: 0.7rem; color: #16a085; font-weight: 800; text-transform: uppercase; margin-top: 14px; letter-spacing: 0.05em; }
+.hint { font-size: 0.72rem; color: #9a9070; margin-top: 8px; line-height: 1.45; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button { padding: 12px; border-radius: 8px; border: 1px solid #3a3620; background: #252318; color: #e8e0c8; font-size: 0.92rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.seg button.on { background: #e67e22; border-color: #e67e22; color: #fff; }
+.recent-section { padding: 0 16px 16px; }
+.recent-title { font-size: 0.62rem; color: #9a9070; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-weight: 700; }
+.recent-item { background: #1a1810; border: 1px solid #3a3620; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 0.78rem; color: #c8b870; }
+.status-bar { background: #1e1c10; border: 1px solid #3a3620; border-radius: 8px; padding: 10px 14px; margin: 0 16px 16px; font-size: 0.75rem; color: #9a9070; text-align: center; }
+.cloud-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 0 16px 10px; }
+.badge { font-size: 0.65rem; padding: 3px 10px; border-radius: 20px; font-weight: 700; }
+.badge-sheets { background: #0e4d2a; color: #4ade80; border: 1px solid #166534; }
+.badge-sb { background: #1e2d5a; color: #60a5fa; border: 1px solid #1e40af; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #f0c842; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.add-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.add-row input { flex: 1; margin: 0; }
+.add-row .add-btn { background: #1a6b3a; border: none; color: #fff; border-radius: 8px; padding: 12px 14px; font-size: 1rem; font-weight: 800; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.add-row .add-btn:hover { background: #27ae60; }
+.add-row .cancel-btn { background: #3a2020; border: none; color: #e8e0c8; border-radius: 8px; padding: 12px 10px; font-size: 0.9rem; cursor: pointer; touch-action: manipulation; }
+/* Inline + button — sits to the right of dropdown */
+.select-row { display: flex; gap: 8px; align-items: center; }
+.select-row select { flex: 1; }
+.plus-btn { background: #d4a017; border: none; color: #0f0e0b; border-radius: 8px; padding: 10px 16px; font-size: 1.2rem; font-weight: 900; cursor: pointer; touch-action: manipulation; line-height: 1; min-width: 44px; }
+.plus-btn:hover { background: #f0c842; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">🍯 LWT Entry v8</div>
+    <div class="header-sub">DUAL CLOUD ☁️ Sheets + Supabase</div>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="operator-bar">
+  <label>👤 யார் பதிவு செய்கிறார்? (Who is entering?)</label>
+  <select id="operatorName">
+    <option value="">-- தேர்வு செய்யவும் --</option>
+    <option value="Radha Reghu (Team Leader)">👩‍💼 Radha Reghu (Team Leader)</option>
+    <option value="Sunder (Technician)">🔧 Sunder (Technician)</option>
+    <option value="Honeycomb Martin (CEO)">👑 Honeycomb Martin (CEO)</option>
+  </select>
+</div>
+
+<div class="cloud-badges">
+  <span class="badge badge-sheets">📊 Google Sheets</span>
+  <span class="badge badge-sb">☁️ Supabase Cloud</span>
+</div>
+
+<div class="btn-grid">
+  <button class="main-btn btn-green" onclick="openM('hc')">
+    <span class="btn-icon">📦</span>
+    <span class="btn-label">HC Core </span>
+    <span class="btn-sub">கச்சா பொருள்</span>
+  </button>
+  <button class="main-btn btn-pink" onclick="openM('bd')">
+    <span class="btn-icon">🪵</span>
+    <span class="btn-label">Board உற்பத்தி</span>
+    <span class="btn-sub">தினசரி உற்பத்தி</span>
+  </button>
+  <button class="main-btn btn-yellow" onclick="openM('buf')">
+    <span class="btn-icon">📐</span>
+    <span class="btn-label">Buffer பஞ்சிங்</span>
+    <span class="btn-sub">இயந்திர உற்பத்தி</span>
+  </button>
+  <button class="main-btn btn-blue" onclick="openM('dsp')">
+    <span class="btn-icon">🚚</span>
+    <span class="btn-label">Dispatch அனுப்புதல்</span>
+    <span class="btn-sub">பொருள் வெளியேற்றம்</span>
+  </button>
+  <button class="main-btn btn-teal" onclick="openMU()">
+    <span class="btn-icon">🧾</span>
+    <span class="btn-label">பொருள் பயன்பாடு</span>
+    <span class="btn-sub">Daily material use · நாள் முடிவில்</span>
+  </button>
+  <button class="main-btn btn-orange" onclick="openTR()">
+    <span class="btn-icon">🚛</span>
+    <span class="btn-label">Transport செலவு</span>
+    <span class="btn-sub">Trip & cost</span>
+  </button>
+</div>
+
+<div class="status-bar" id="statusBar">தயார் — பதிவு செய்ய கிளிக் செய்யவும் ✅</div>
+
+<div class="recent-section">
+  <div class="recent-title">கடைசியாக சேர்க்கப்பட்டவை</div>
+  <div id="recentList"><div class="recent-item">பதிவுகள் இல்லை</div></div>
+</div>
+
+<!-- HC Core Modal -->
+<div class="modal" id="m-hc">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #27ae60;">
+      <div class="modal-title" style="color:#27ae60;">📦 HC Core வரவு</div>
+      <button class="modal-close" onclick="closeM('hc')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="hc-date"></select>
+      <label class="field-label">📏 Cell அளவு</label>
+      <select id="hc-cell">
+        <option value="">-- தேர்வு --</option>
+        <option value="15mm Cell">15mm Cell</option>
+        <option value="21mm Cell">21mm Cell</option>
+        <option value="10mm Cell">10mm Cell</option>
+      </select>
+      <label class="field-label">📐 தடிமன் (Thickness)</label>
+      <select id="hc-thk">
+        <option value="">-- தேர்வு --</option>
+        <option value="15">15 mm</option>
+        <option value="20">20 mm</option>
+        <option value="25">25 mm</option>
+        <option value="30">30 mm</option>
+        <option value="35">35 mm</option>
+        <option value="40">40 mm</option>
+        <option value="50">50 mm</option>
+      </select>
+      <label class="field-label">📦 அளவு (RM)</label>
+      <input type="number" id="hc-qty" class="gold" placeholder="0.0" min="0" step="0.1">
+      <button class="save-btn save-green" id="btn-hc" onclick="saveHC()">✅ சேமி — HC Core வரவு</button>
+    </div>
+  </div>
+</div>
+
+<!-- Board Modal -->
+<div class="modal" id="m-bd">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #e91e8c;">
+      <div class="modal-title" style="color:#e91e8c;">🪵 Board உற்பத்தி</div>
+      <button class="modal-close" onclick="closeM('bd')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="bd-date"></select>
+      <label class="field-label">⏰ Shift</label>
+      <select id="bd-shift">
+        <option value="Shift 1 - Morning (9-1)">Shift 1 — காலை (9–1)</option>
+        <option value="Shift 2 - Afternoon (1-5)">Shift 2 — மதியம் (1–5)</option>
+        <option value="Shift 3 - Night (9-5)">Shift 3 — இரவு (9–5)</option>
+      </select>
+      <label class="field-label">📏 Cell அளவு</label>
+      <select id="bd-cell">
+        <option value="15mm Cell — 3.3 RM/board">15mm Cell (3.3 RM/board)</option>
+        <option value="21mm Cell — 2.8 RM/board">21mm Cell (2.8 RM/board)</option>
+        <option value="10mm Cell — 1.5 RM/board">10mm Cell (1.5 RM/board)</option>
+      </select>
+      <label class="field-label">📐 தடிமன் (Thickness mm)</label>
+      <div id="bd-thk-row" class="select-row">
+        <select id="bd-thk">
+          <option value="15">15 mm</option>
+          <option value="20">20 mm</option>
+          <option value="25">25 mm</option>
+          <option value="30">30 mm</option>
+          <option value="35">35 mm</option>
+          <option value="40">40 mm</option>
+          <option value="50">50 mm</option>
+        </select>
+        <button class="plus-btn" onclick="switchToInput('bd-thk-row','bd-thk','bd-thk-inp')">+</button>
+      </div>
+      <div id="bd-thk-inp" style="display:none;">
+        <div class="add-row">
+          <input type="number" id="bd-thk-new" placeholder="தடிமன் mm (e.g. 60)">
+          <button class="add-btn" onclick="confirmNewThickness()">✓</button>
+          <button class="cancel-btn" onclick="cancelInput('bd-thk-row','bd-thk-inp')">✕</button>
+        </div>
+      </div>
+      <label class="field-label">🪵 Boards செய்தது</label>
+      <input type="number" id="bd-boards" class="gold" placeholder="எண்ணிக்கை">
+      <button class="save-btn save-pink" id="btn-bd" onclick="saveBD()">✅ சேமி — Board உற்பத்தி</button>
+    </div>
+  </div>
+</div>
+
+<!-- Buffer Modal -->
+<div class="modal" id="m-buf">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #d4a017;">
+      <div class="modal-title" style="color:#d4a017;">📐 Buffer பஞ்சிங்</div>
+      <button class="modal-close" onclick="closeM('buf')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="buf-date"></select>
+      <label class="field-label">⏰ Shift</label>
+      <select id="buf-shift">
+        <option value="Shift 1 - Morning (9-1)">Shift 1 — காலை (9–1)</option>
+        <option value="Shift 2 - Afternoon (1-5)">Shift 2 — மதியம் (1–5)</option>
+        <option value="Shift 3 - Night (9-5)">Shift 3 — இரவு (9–5)</option>
+      </select>
+      <label class="field-label">📦 Buffer வகை</label>
+      <div id="buf-type-row" class="select-row">
+        <select id="buf-type">
+          <option value="">-- தேர்வு --</option>
+          <optgroup label="Butterfly — RENZ">
+            <option value="CORNER HONEYCOMB - RENZ">CORNER — RENZ</option>
+            <option value="FRONT&BACK HONEYCOMB - RENZ">FRONT &amp; BACK — RENZ</option>
+            <option value="BOTTOM HONEYCOMB - RENZ">BOTTOM — RENZ</option>
+            <option value="TOP HONEYCOMB - RENZ">TOP — RENZ</option>
+          </optgroup>
+          <optgroup label="Butterfly — AEROLINE">
+            <option value="TOP HONEYCOMB - AEROLINE">TOP — AEROLINE</option>
+            <option value="BOTTOM HONEYCOMB - AEROLINE">BOTTOM — AEROLINE</option>
+            <option value="FRONT&BACK HONEYCOMB - AEROLINE">FRONT &amp; BACK — AEROLINE</option>
+            <option value="CORNER HONEYCOMB - AEROLINE">CORNER — AEROLINE</option>
+            <option value="FRONT CORNER 2BR HONEYCOMB - AEROLINE">FRONT CORNER 2BR — AEROLINE</option>
+            <option value="FRONT CORNER 3BR HONEYCOMB - AEROLINE">FRONT CORNER 3BR — AEROLINE</option>
+            <option value="FRONT CORNER 4BR HONEYCOMB - AEROLINE">FRONT CORNER 4BR — AEROLINE</option>
+          </optgroup>
+          <optgroup label="பொது / General">
+            <option value="TOP">TOP</option>
+            <option value="BOTTOM">BOTTOM</option>
+            <option value="CORNER">CORNER</option>
+            <option value="FRONT & BACK">FRONT &amp; BACK</option>
+            <option value="FRONT & BACK 30MM">FRONT &amp; BACK 30MM</option>
+            <option value="STANADYNE BUFFER">STANADYNE BUFFER</option>
+            <option value="DIVINE BUFFER">DIVINE BUFFER</option>
+            <option value="Inner Buffer">Inner Buffer</option>
+            <option value="Joompac">Joompac</option>
+          </optgroup>
+        </select>
+        <button class="plus-btn" onclick="switchToInput('buf-type-row','buf-type','buf-type-inp')">+</button>
+      </div>
+      <div id="buf-type-inp" style="display:none;">
+        <div class="add-row">
+          <input type="text" id="buf-type-new" placeholder="புதிய buffer வகை பெயர்">
+          <button class="add-btn" onclick="confirmNewOption('buf-type','buf-type-new','buf-type-row','buf-type-inp')">✓</button>
+          <button class="cancel-btn" onclick="cancelInput('buf-type-row','buf-type-inp')">✕</button>
+        </div>
+      </div>
+      <label class="field-label">🏢 வாடிக்கையாளர் (Customer)</label>
+      <div id="buf-cust-row" class="select-row">
+        <select id="buf-customer">
+          <option value="">-- தேர்வு (optional) --</option>
+          <option value="Butterfly Gandhimathi">Butterfly Gandhimathi</option>
+          <option value="Stanadyne India">Stanadyne India</option>
+          <option value="Nefab India">Nefab India</option>
+          <option value="MGM Varvel Power">MGM Varvel Power</option>
+          <option value="Divine Foods">Divine Foods</option>
+          <option value="Poly Mak">Poly Mak</option>
+          <option value="KCIPL">KCIPL</option>
+          <option value="Agilitive">Agilitive</option>
+          <option value="Agrifacuture India">Agrifacuture India</option>
+          <option value="OJI Inter Pack India">OJI Inter Pack India</option>
+          <option value="Mycron Air Tech">Mycron Air Tech</option>
+          <option value="JOOMPAC">JOOMPAC</option>
+          <option value="Vishnuthulasi International">Vishnuthulasi International</option>
+          <option value="Kaviyan Science Pack">Kaviyan Science Pack</option>
+        </select>
+        <button class="plus-btn" onclick="switchToInput('buf-cust-row','buf-customer','buf-cust-inp')">+</button>
+      </div>
+      <div id="buf-cust-inp" style="display:none;">
+        <div class="add-row">
+          <input type="text" id="buf-cust-new" placeholder="புதிய வாடிக்கையாளர் பெயர்">
+          <button class="add-btn" onclick="confirmNewOption('buf-customer','buf-cust-new','buf-cust-row','buf-cust-inp')">✓</button>
+          <button class="cancel-btn" onclick="cancelInput('buf-cust-row','buf-cust-inp')">✕</button>
+        </div>
+      </div>
+      <label class="field-label">✅ செய்தது (Pcs)</label>
+      <input type="number" id="buf-qty" class="gold" placeholder="Pcs">
+      <button class="save-btn save-yellow" id="btn-buf" onclick="saveBUF()">✅ சேமி — Buffer பஞ்சிங்</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dispatch Modal -->
+<div class="modal" id="m-dsp">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #2980b9;">
+      <div class="modal-title" style="color:#2980b9;">🚚 Dispatch அனுப்புதல்</div>
+      <button class="modal-close" onclick="closeM('dsp')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="dsp-date"></select>
+      <label class="field-label">🏢 வாடிக்கையாளர்</label>
+      <div id="dsp-cust-row" class="select-row">
+        <select id="dsp-customer" onchange="poRefresh()">
+          <option value="">-- தேர்வு --</option>
+          <option value="Butterfly Gandhimathi">Butterfly Gandhimathi</option>
+          <option value="Stanadyne India">Stanadyne India</option>
+          <option value="Nefab India">Nefab India</option>
+          <option value="MGM Varvel Power">MGM Varvel Power</option>
+          <option value="Divine Foods">Divine Foods</option>
+          <option value="Poly Mak">Poly Mak</option>
+          <option value="KCIPL">KCIPL</option>
+          <option value="Agilitive">Agilitive</option>
+          <option value="Agrifacuture India">Agrifacuture India</option>
+          <option value="OJI Inter Pack India">OJI Inter Pack India</option>
+          <option value="Mycron Air Tech">Mycron Air Tech</option>
+          <option value="JOOMPAC">JOOMPAC</option>
+          <option value="Vishnuthulasi International">Vishnuthulasi International</option>
+          <option value="Kaviyan Science Pack">Kaviyan Science Pack</option>
+        </select>
+        <button class="plus-btn" onclick="switchToInput('dsp-cust-row','dsp-customer','dsp-cust-inp')">+</button>
+      </div>
+      <div id="dsp-cust-inp" style="display:none;">
+        <div class="add-row">
+          <input type="text" id="dsp-cust-new" placeholder="புதிய வாடிக்கையாளர் பெயர்">
+          <button class="add-btn" onclick="confirmNewOption('dsp-customer','dsp-cust-new','dsp-cust-row','dsp-cust-inp')">✓</button>
+          <button class="cancel-btn" onclick="cancelInput('dsp-cust-row','dsp-cust-inp')">✕</button>
+        </div>
+      </div>
+      <label class="field-label">📦 Buffer வகை / பொருள்</label>
+      <div id="dsp-type-row" class="select-row">
+        <select id="dsp-type" onchange="poRefresh()">
+          <option value="">-- தேர்வு --</option>
+          <optgroup label="Butterfly — RENZ">
+            <option value="CORNER HONEYCOMB - RENZ">CORNER — RENZ</option>
+            <option value="FRONT&BACK HONEYCOMB - RENZ">FRONT &amp; BACK — RENZ</option>
+            <option value="BOTTOM HONEYCOMB - RENZ">BOTTOM — RENZ</option>
+            <option value="TOP HONEYCOMB - RENZ">TOP — RENZ</option>
+          </optgroup>
+          <optgroup label="Butterfly — AEROLINE">
+            <option value="TOP HONEYCOMB - AEROLINE">TOP — AEROLINE</option>
+            <option value="BOTTOM HONEYCOMB - AEROLINE">BOTTOM — AEROLINE</option>
+            <option value="FRONT&BACK HONEYCOMB - AEROLINE">FRONT &amp; BACK — AEROLINE</option>
+            <option value="CORNER HONEYCOMB - AEROLINE">CORNER — AEROLINE</option>
+            <option value="FRONT CORNER 2BR HONEYCOMB - AEROLINE">FRONT CORNER 2BR — AEROLINE</option>
+            <option value="FRONT CORNER 3BR HONEYCOMB - AEROLINE">FRONT CORNER 3BR — AEROLINE</option>
+            <option value="FRONT CORNER 4BR HONEYCOMB - AEROLINE">FRONT CORNER 4BR — AEROLINE</option>
+          </optgroup>
+          <optgroup label="பொது / General">
+            <option value="TOP">TOP</option>
+            <option value="BOTTOM">BOTTOM</option>
+            <option value="CORNER">CORNER</option>
+            <option value="FRONT & BACK">FRONT &amp; BACK</option>
+            <option value="FRONT & BACK 30MM">FRONT &amp; BACK 30MM</option>
+            <option value="STANADYNE BUFFER">STANADYNE BUFFER</option>
+            <option value="DIVINE BUFFER">DIVINE BUFFER</option>
+            <option value="Inner Buffer">Inner Buffer</option>
+            <option value="Joompac">Joompac</option>
+            <option value="HC Core Board">HC Core Board</option>
+          </optgroup>
+          <option value="Honeycomb Runner Block">Honeycomb Runner Block</option>
+          <option value="Honeycomb Pad">Honeycomb Pad</option>
+          <option value="LOCAL TRANSPORT">LOCAL TRANSPORT</option>
+        </select>
+        <button class="plus-btn" onclick="switchToInput('dsp-type-row','dsp-type','dsp-type-inp')">+</button>
+      </div>
+      <div id="dsp-type-inp" style="display:none;">
+        <div class="add-row">
+          <input type="text" id="dsp-type-new" placeholder="புதிய பொருள் வகை">
+          <button class="add-btn" onclick="confirmNewOption('dsp-type','dsp-type-new','dsp-type-row','dsp-type-inp')">✓</button>
+          <button class="cancel-btn" onclick="cancelInput('dsp-type-row','dsp-type-inp')">✕</button>
+        </div>
+      </div>
+      <label class="field-label">🔢 அளவு (Qty)</label>
+      <input type="number" id="dsp-qty" class="gold" placeholder="Pcs">
+      <div id="dsp-po-wrap" style="display:none;">
+        <label class="field-label">📄 PO எண் (PO number)</label>
+        <select id="dsp-po"></select>
+      </div>
+      <button class="save-btn save-blue" id="btn-dsp" onclick="saveDSP()">✅ சேமி — Dispatch</button>
+    </div>
+  </div>
+</div>
+
+<!-- v7: Daily Material Use Modal (Radha, end of day) -->
+<div class="modal" id="m-mu">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #16a085;">
+      <div class="modal-title" style="color:#16a085;">🧾 இன்றைய பொருள் பயன்பாடு</div>
+      <button class="modal-close" onclick="closeM('mu')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="mu-date" onchange="muLoadExisting()"></select>
+      <div class="hint">இன்று உண்மையில் எடுத்த / பயன்படுத்திய அளவை மட்டும் எழுதவும். பயன்படுத்தாதது காலியாக விடவும்.<br>Write only what was actually taken out and used today. Leave blank if not used.</div>
+      <div id="mu-rows"></div>
+      <label class="field-label">📝 குறிப்பு (Remarks)</label>
+      <input type="text" id="mu-rem" placeholder="e.g. 2 boards spoiled in heat chamber">
+      <button class="save-btn save-teal" id="btn-mu" onclick="saveMU()">✅ சேமி — பொருள் பயன்பாடு</button>
+    </div>
+  </div>
+</div>
+
+<!-- v7: Transport Modal -->
+<div class="modal" id="m-tr">
+  <div class="modal-box">
+    <div class="modal-head" style="border-top:4px solid #e67e22;">
+      <div class="modal-title" style="color:#e67e22;">🚛 Transport செலவு</div>
+      <button class="modal-close" onclick="closeM('tr')">✕ ரத்து செய்</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">📅 தேதி</label>
+      <select id="tr-date"></select>
+      <label class="field-label">🏢 வாடிக்கையாளர் / இடம்</label>
+      <select id="tr-customer" onchange="trFillCost()">
+        <option value="">-- தேர்வு --</option>
+        <option value="Butterfly Gandhimathi">Butterfly Gandhimathi</option>
+        <option value="Stanadyne India">Stanadyne India</option>
+        <option value="Nefab India">Nefab India</option>
+        <option value="MGM Varvel Power">MGM Varvel Power</option>
+        <option value="Divine Foods">Divine Foods</option>
+        <option value="Poly Mak">Poly Mak</option>
+        <option value="Agilitive">Agilitive</option>
+        <option value="OJI Inter Pack India">OJI Inter Pack India</option>
+        <option value="Material purchase (inward)">பொருள் வாங்க (Inward — paper/glue/core)</option>
+        <option value="Other">மற்றவை (Other)</option>
+      </select>
+      <label class="field-label">🚚 வண்டி</label>
+      <div class="seg">
+        <button type="button" id="tr-own" onclick="trSetVeh('OWN')">சொந்த வண்டி<br><small>Own vehicle</small></button>
+        <button type="button" id="tr-hired" class="on" onclick="trSetVeh('HIRED')">வாடகை வண்டி<br><small>Hired</small></button>
+      </div>
+      <label class="field-label">🔢 Trips</label>
+      <input type="number" id="tr-trips" value="1" min="1" step="1">
+      <label class="field-label">₹ மொத்த செலவு (Total cost, GST extra)</label>
+      <input type="number" id="tr-cost" class="gold" placeholder="₹" min="0" step="1">
+      <div class="hint" id="tr-costhint"></div>
+      <label class="field-label">📦 அனுப்பிய அளவு (Pcs sent, optional)</label>
+      <input type="number" id="tr-qty" placeholder="e.g. 30000">
+      <label class="field-label">🔖 வண்டி எண் / குறிப்பு</label>
+      <input type="text" id="tr-rem" placeholder="Vehicle no. / remarks (optional)">
+      <button class="save-btn save-orange" id="btn-tr" onclick="saveTR()">✅ சேமி — Transport</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG — Supabase + Google Sheets
+// ══════════════════════════════════════════════
+var SB_URL = 'https://odgjsalibpqcyjtjyouy.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZ2pzYWxpYnBxY3lqdGp5b3V5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4MDgxMzMsImV4cCI6MjA5NDM4NDEzM30.1qrk9UKYxlRsft9aUcB5uX2x723YLWQwYag4RnR_pqU';
+var SB_H = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7rHQoDcp6hOPXktkHEpKEGoHH5XhvxdrPKyfkXKNqxrPKorfideNK1GLL44pRs0_yxQ/exec';
+
+// Supabase table names
+var SB_TABLES = {
+  hccore:   'hc_core_stock',
+  boards:   'daily_production',
+  buffers:  'buffer_punching',
+  dispatch: 'dispatch_log'
+};
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function gid(id) { return document.getElementById(id); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function todayISO() {
+  var t = new Date();
+  return t.getFullYear()+'-'+(String(t.getMonth()+1).padStart(2,'0'))+'-'+(String(t.getDate()).padStart(2,'0'));
+}
+function fmtDisp(iso) {
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+// Convert ISO (yyyy-mm-dd) → dd/mm/yyyy for Supabase (CEO Dashboard stores dates in this format)
+function isoToDDMMYYYY(iso) {
+  if (!iso) return '';
+  var p = iso.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function getLast3Dates() {
+  var dates = [];
+  var t = new Date();
+  for (var i=0; i<2; i++) {
+    var d = new Date(t);
+    d.setDate(t.getDate()-i);
+    var iso = d.getFullYear()+'-'+(String(d.getMonth()+1).padStart(2,'0'))+'-'+(String(d.getDate()).padStart(2,'0'));
+    dates.push(iso);
+  }
+  return dates;
+}
+function fillDateSelect(id) {
+  var sel = gid(id);
+  if (!sel) return;
+  sel.innerHTML = '';
+  var dates = getLast3Dates();
+  var labels = ['இன்று (Today)','நேற்று (Yesterday)'];
+  dates.forEach(function(iso, i) {
+    var opt = document.createElement('option');
+    opt.value = iso;
+    opt.text = labels[i]+' '+fmtDisp(iso);
+    if (i===0) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function setStatus(msg, color, loading) {
+  var s = gid('statusBar');
+  s.innerHTML = (loading ? '<span class="spinner"></span>' : '') + msg;
+  s.style.color = color || '#9a9070';
+}
+
+function openM(name) { fillDateSelect(name+'-date'); gid('m-'+name).classList.add('open'); }
+function closeM(name) { gid('m-'+name).classList.remove('open'); }
+
+gid('headerDate').textContent = fmtDisp(todayISO());
+
+function checkOperator() {
+  var op = gid('operatorName').value;
+  if (!op) { alert('முதலில் பெயர் தேர்வு செய்யவும்!\nSelect your name first!'); return null; }
+  return op;
+}
+
+function setBtnState(btnId, loading) {
+  var btn = gid(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  if (loading) btn.innerHTML = '<span class="spinner"></span>சேமிக்கிறது...';
+}
+function resetBtn(btnId, label) {
+  var btn = gid(btnId);
+  if (!btn) return;
+  btn.disabled = false;
+  btn.innerHTML = label;
+}
+
+// ══════════════════════════════════════════════
+// DUAL SAVE: Google Sheets + Supabase
+// Both run in parallel. Success = at least one succeeds.
+// ══════════════════════════════════════════════
+function dualSave(action, sheetsRow, supabaseRow, successMsg, btnId, btnLabel, resetFn) {
+  var op = checkOperator(); if (!op) return;
+  setBtnState(btnId, true);
+  setStatus('☁️ இரண்டு Cloud-கிலும் சேமிக்கிறது...', '#f0c842', true);
+
+  var sheetsRow_op = Object.assign({}, sheetsRow, { createdBy: op });
+  var supabaseRow_op = Object.assign({}, supabaseRow, { operator_name: op });
+
+  // Google Sheets (no-cors — fire and forget, always resolves)
+  var sheetsPromise = fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, row: sheetsRow_op })
+  }).then(function() { return { ok: true, src: 'Sheets' }; })
+    .catch(function(e) { return { ok: false, src: 'Sheets', err: e.message }; });
+
+  // Supabase (CORS allowed — real response)
+  var table = SB_TABLES[action];
+  var supabasePromise = fetch(SB_URL + '/rest/v1/' + table, {
+    method: 'POST',
+    headers: SB_H,
+    body: JSON.stringify(supabaseRow_op)
+  }).then(function(r) {
+    return { ok: r.ok, src: 'Supabase', status: r.status };
+  }).catch(function(e) { return { ok: false, src: 'Supabase', err: e.message }; });
+
+  Promise.all([sheetsPromise, supabasePromise]).then(function(results) {
+    var sheetsR = results[0];
+    var sbR = results[1];
+    var sbOk = sbR.ok;
+    var sheetsOk = sheetsR.ok; // no-cors always resolves as ok
+
+    if (sbOk && sheetsOk) {
+      setStatus('✅ ' + successMsg + ' — Sheets ✅ + Supabase ✅', '#27ae60');
+    } else if (sbOk) {
+      setStatus('✅ ' + successMsg + ' — Supabase ✅ (Sheets: check network)', '#27ae60');
+    } else if (sheetsOk) {
+      setStatus('⚠️ ' + successMsg + ' — Sheets ✅ | Supabase ❌ ' + (sbR.status || sbR.err || ''), '#f0c842');
+    } else {
+      setStatus('❌ இரண்டும் தோல்வி — Check internet!', '#e74c3c');
+      alert('Save failed on both Sheets and Supabase. Check internet connection.');
+      resetBtn(btnId, btnLabel);
+      return;
+    }
+    addRecent(successMsg);
+    if (resetFn) resetFn();
+    resetBtn(btnId, btnLabel);
+  });
+}
+
+var recentItems = [];
+function addRecent(text) {
+  recentItems.unshift({ t: text, d: fmtDisp(todayISO()) });
+  if (recentItems.length > 8) recentItems.pop();
+  renderRecent();
+}
+function renderRecent() {
+  var html = recentItems.length
+    ? recentItems.map(function(i){ return '<div class="recent-item">'+i.t+' · '+i.d+'</div>'; }).join('')
+    : '<div class="recent-item">பதிவுகள் இல்லை</div>';
+  gid('recentList').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+// HC CORE
+// ══════════════════════════════════════════════
+function saveHC() {
+  var op = checkOperator(); if (!op) return;
+  var date = gid('hc-date').value || todayISO();
+  var cell = gid('hc-cell').value;
+  var thk = gid('hc-thk').value;
+  var qty = parseFloat(gid('hc-qty').value)||0;
+  if (!cell) { alert('Cell அளவு தேர்வு செய்யவும்!'); return; }
+  if (qty<=0) { alert('அளவு உள்ளிடவும்!'); return; }
+
+  var sheetsRow = { id: uid(), date: date, cellSize: cell, thickness: thk, inQty: qty, unit: 'RM', rate: 0 };
+  var sbRow = {
+    entry_date: isoToDDMMYYYY(date),   // dd/mm/yyyy — matches CEO Dashboard format
+    cell_size: cell,
+    thickness_mm: parseInt(thk)||0,
+    quantity: qty
+  };
+
+  dualSave('hccore', sheetsRow, sbRow,
+    '📦 HC Core ' + qty + ' RM',
+    'btn-hc', '✅ சேமி — HC Coreு',
+    function() {
+      gid('hc-qty').value='';
+      gid('hc-cell').selectedIndex=0;
+      gid('hc-thk').selectedIndex=0;
+      closeM('hc');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════
+// BOARD PRODUCTION
+// ══════════════════════════════════════════════
+function confirmNewThickness() {
+  var val = gid('bd-thk-new').value.trim();
+  if (!val || isNaN(val)) { alert('சரியான தடிமன் உள்ளிடவும்! (e.g. 60)'); return; }
+  var display = val + ' mm';
+  var sel = gid('bd-thk');
+  for (var i=0; i<sel.options.length; i++) {
+    if (sel.options[i].value === val) { sel.value = val; cancelInput('bd-thk-row','bd-thk-inp'); return; }
+  }
+  var opt = document.createElement('option');
+  opt.value = val; opt.text = display;
+  sel.appendChild(opt); sel.value = val;
+  cancelInput('bd-thk-row','bd-thk-inp');
+}
+
+function saveBD() {
+  var op = checkOperator(); if (!op) return;
+  var date = gid('bd-date').value || todayISO();
+  var shift = gid('bd-shift').value;
+  var cell = gid('bd-cell').value;
+  var thk = gid('bd-thk').value;
+  var boards = parseFloat(gid('bd-boards').value)||0;
+  if (boards<=0) { alert('Boards எண்ணிக்கை உள்ளிடவும்!'); return; }
+
+  var sheetsRow = { id: uid(), date: date, shift: shift, cellSize: cell, thickness: thk, boards: boards };
+  var sbRow = {
+    entry_date: isoToDDMMYYYY(date),
+    shift: shift,
+    cell_size: cell,
+    thickness_mm: parseInt(thk)||0,
+    boards_produced: boards,
+    hc_core_used: 0
+  };
+
+  dualSave('boards', sheetsRow, sbRow,
+    '🪵 Board ' + boards + ' pcs',
+    'btn-bd', '✅ சேமி — Board உற்பத்தி',
+    function() {
+      gid('bd-boards').value='';
+      closeM('bd');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════
+// BUFFER PUNCHING
+// ══════════════════════════════════════════════
+function saveBUF() {
+  var op = checkOperator(); if (!op) return;
+  var date = gid('buf-date').value || todayISO();
+  var shift = gid('buf-shift').value;
+  var type = gid('buf-type').value;
+  var qty = parseFloat(gid('buf-qty').value)||0;
+  var cust = gid('buf-customer') ? gid('buf-customer').value : '';
+  if (!type) { alert('Buffer வகை தேர்வு செய்யவும்!'); return; }
+  if (qty<=0) { alert('அளவு உள்ளிடவும்!'); return; }
+
+  var sheetsRow = { id: uid(), date: date, shift: shift, bufferType: type, piecesProduced: qty, customer: cust };
+  var sbRow = {
+    entry_date: isoToDDMMYYYY(date),   // dd/mm/yyyy — matches CEO Dashboard format
+    shift: shift,
+    buffer_type: type,
+    pieces_produced: qty,
+    customer: cust
+  };
+
+  dualSave('buffers', sheetsRow, sbRow,
+    '📐 ' + type + ' ' + qty + ' pcs',
+    'btn-buf', '✅ சேமி — Buffer பஞ்சிங்',
+    function() {
+      gid('buf-qty').value='';
+      gid('buf-type').selectedIndex=0;
+      if(gid('buf-customer')) gid('buf-customer').selectedIndex=0;
+      closeM('buf');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════
+// DISPATCH
+// ══════════════════════════════════════════════
+function saveDSP() {
+  var op = checkOperator(); if (!op) return;
+  var date = gid('dsp-date').value || todayISO();
+  var customer = gid('dsp-customer').value;
+  var type = gid('dsp-type').value;
+  var qty = parseFloat(gid('dsp-qty').value)||0;
+  if (!customer) { alert('வாடிக்கையாளர் தேர்வு செய்யவும்!'); return; }
+  if (!type) { alert('Buffer வகை தேர்வு செய்யவும்!'); return; }
+  if (qty<=0) { alert('அளவு உள்ளிடவும்!'); return; }
+
+  var sheetsRow = { id: uid(), date: date, customer: customer, bufferType: type, qtyDispatched: qty };
+  var sbRow = {
+    dispatch_date: isoToDDMMYYYY(date),
+    customer: customer,
+    product_description: type,
+    quantity: qty,
+    unit: 'pcs',
+    rate: 0,
+    gst_percent: 18,
+    invoice_number: '',
+    po_number: (gid('dsp-po-wrap').style.display !== 'none' && gid('dsp-po').value) || null
+  };
+  if (sbRow.po_number) sheetsRow.poNumber = sbRow.po_number;
+
+  dualSave('dispatch', sheetsRow, sbRow,
+    '🚚 ' + customer + ' ' + qty + ' pcs',
+    'btn-dsp', '✅ சேமி — Dispatch',
+    function() {
+      gid('dsp-qty').value='';
+      gid('dsp-customer').selectedIndex=0; gid('dsp-type').selectedIndex=0;
+      PO_CACHE = null; gid('dsp-po-wrap').style.display='none';
+      closeM('dsp');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════
+// ADD NEW OPTION — SWAP STYLE
+// Hides the select+plus-btn row, shows the text input row
+// ══════════════════════════════════════════════
+function switchToInput(rowId, selectId, inputDivId) {
+  gid(rowId).style.display = 'none';
+  gid(inputDivId).style.display = 'block';
+  var inp = gid(inputDivId).querySelector('input');
+  if (inp) { inp.value = ''; setTimeout(function(){ inp.focus(); }, 50); }
+}
+function cancelInput(rowId, inputDivId) {
+  gid(inputDivId).style.display = 'none';
+  gid(rowId).style.display = 'block';
+}
+function confirmNewOption(selectId, inputId, rowId, inputDivId) {
+  var val = gid(inputId).value.trim();
+  if (!val) { alert('பெயர் உள்ளிடவும்!'); return; }
+  var sel = gid(selectId);
+  // Check duplicate
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value.toLowerCase() === val.toLowerCase()) {
+      sel.value = sel.options[i].value;
+      cancelInput(rowId, inputDivId);
+      return;
+    }
+  }
+  var opt = document.createElement('option');
+  opt.value = val; opt.text = val;
+  sel.appendChild(opt);
+  sel.value = val;
+  cancelInput(rowId, inputDivId);
+}
+
+renderRecent();
+
+// ══════════════════════════════════════════════
+// v6 — PO number on each Butterfly dispatch
+// The list shows open POs from the PO register. It picks the oldest PO
+// that still has balance for this item; Radha can change it.
+// ══════════════════════════════════════════════
+var PO_CACHE = null;
+function poClassify(text) {
+  var t = String(text || '').toUpperCase();
+  if (!t.trim()) return null;
+  if (t.indexOf('AERO') >= 0) {
+    if (t.indexOf('2B') >= 0) return 'AERO_2B';
+    if (t.indexOf('3B') >= 0) return 'AERO_3B';
+    if (t.indexOf('4B') >= 0) return 'AERO_4B';
+    if (t.indexOf('TOP') >= 0) return 'AERO_TOP';
+    if (t.indexOf('BOTTOM') >= 0) return 'AERO_BOTTOM';
+    if (/FRONT|BACK|KNOB|FB/.test(t)) return 'AERO_FB';
+    if (t.indexOf('CORNER') >= 0) return 'AERO_CORNER';
+    return null;
+  }
+  if (/FRONT|BACK|KNOB|FB|F&B/.test(t)) return 'RENZ_FB';
+  if (t.indexOf('BOTTOM') >= 0) return 'RENZ_BOTTOM';
+  if (t.indexOf('CORNER') >= 0) return 'RENZ_CORNER';
+  if (t.indexOf('TOP') >= 0) return 'RENZ_TOP';
+  return null;
+}
+function poNorm(s) {
+  var raw = String(s == null ? '' : s).trim(); if (!raw) return '';
+  var d = raw.replace(/\D/g, '');
+  if (/^\d{5}$/.test(d) || (/^520/.test(d) && d.length >= 8 && d.length <= 12)) return '52000' + d.slice(-5);
+  return raw.toUpperCase().replace(/\s+/g, '');
+}
+function poIso(dmy) { var p = String(dmy || '').split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '9999-99-99'; }
+function poLoad() {
+  if (PO_CACHE) return Promise.resolve(PO_CACHE);
+  var H = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+  var a = fetch(SB_URL + '/rest/v1/po_register?select=customer,po_number,po_date,item_key,description,qty,status&limit=2000', { headers: H }).then(function (r) { return r.ok ? r.json() : []; });
+  var b = fetch(SB_URL + '/rest/v1/dispatch_log?select=customer,po_number,product_description,quantity&po_number=not.is.null&limit=5000', { headers: H }).then(function (r) { return r.ok ? r.json() : []; });
+  return Promise.all([a, b]).then(function (res) {
+    PO_CACHE = { lines: (res[0] || []).filter(function (l) { return (l.status || 'OPEN') !== 'CLOSED' && /butterfly/i.test(l.customer || ''); }), disp: res[1] || [] };
+    return PO_CACHE;
+  }).catch(function () { PO_CACHE = { lines: [], disp: [] }; return PO_CACHE; });
+}
+function poRefresh() {
+  var wrap = gid('dsp-po-wrap'), sel = gid('dsp-po');
+  if (!wrap) return;
+  if (!/butterfly/i.test(gid('dsp-customer').value || '')) { wrap.style.display = 'none'; sel.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  sel.innerHTML = '<option value="">ஏற்றுகிறது... / Loading...</option>';
+  var key = poClassify(gid('dsp-type').value);
+  poLoad().then(function (c) {
+    var pos = {};
+    c.lines.forEach(function (l) {
+      var po = poNorm(l.po_number);
+      var p = pos[po] || (pos[po] = { po: po, date: l.po_date, qty: 0 });
+      if (!key || (l.item_key || poClassify(l.description)) === key) p.qty += parseFloat(l.qty) || 0;
+    });
+    c.disp.forEach(function (d) {
+      var po = poNorm(d.po_number);
+      if (pos[po] && (!key || poClassify(d.product_description) === key)) pos[po].qty -= parseFloat(d.quantity) || 0;
+    });
+    var list = Object.keys(pos).map(function (k) { return pos[k]; }).sort(function (a, b) { return poIso(a.date).localeCompare(poIso(b.date)); });
+    if (!list.length) { sel.innerHTML = '<option value="">PO இல்லை — dashboard-ல் PO சேர்க்கவும்</option>'; return; }
+    var pick = list.filter(function (p) { return p.qty > 0; })[0] || list[list.length - 1];
+    sel.innerHTML = list.map(function (p) {
+      return '<option value="' + p.po + '"' + (p === pick ? ' selected' : '') + '>' + p.po + ' (' + (p.date || '') + ')' +
+        (key ? ' — மீதி ' + Math.max(0, Math.round(p.qty)).toLocaleString('en-IN') : '') + '</option>';
+    }).join('') + '<option value="">PO தெரியாது / Not sure</option>';
+  });
+}
+
+// ══════════════════════════════════════════════
+// v7 — DAILY MATERIAL USE + TRANSPORT (Supabase only)
+// Tables: rm_daily_use, transport_log (see LWT_v81_setup.sql)
+// Units / trip cost come from lwt_settings key 'mc_settings' (set in Material & Cost page)
+// ══════════════════════════════════════════════
+var MU_MATERIALS = [
+  { key:'KRAFT',      group:'Raw material', ta:'கிராஃப்ட் பேப்பர்', en:'Kraft face paper', unit:'kg' },
+  { key:'HC_CORE_15', group:'Raw material', ta:'HC Core — 15mm cell', en:'Honeycomb core', unit:'RM' },
+  { key:'HC_CORE_21', group:'Raw material', ta:'HC Core — 21mm cell', en:'Honeycomb core', unit:'RM' },
+  { key:'HC_CORE_10', group:'Raw material', ta:'HC Core — 10mm cell', en:'Honeycomb core', unit:'RM' },
+  { key:'GLUE',       group:'Raw material', ta:'பசை', en:'Glue — weight before adding water', unit:'kg' },
+  { key:'BLADE',      group:'Consumables', ta:'கட்டிங் பிளேடு', en:'Cutting blades', unit:'nos' },
+  { key:'STRETCH',    group:'Packing material', ta:'Stretch film', en:'Stretch film', unit:'rolls' },
+  { key:'TAPE',       group:'Packing material', ta:'செல்லோ டேப்', en:'Cello tape', unit:'rolls' },
+  { key:'KRAFT_PACK', group:'Packing material', ta:'பேக்கிங்கிற்கு கிராஃப்ட் பேப்பர்', en:'Kraft paper used for packing', unit:'kg', stockOf:'KRAFT' }
+];
+var MC_SETTINGS = null;   // loaded from cloud
+var TR_VEH = 'HIRED';
+
+function muCanEnter() {
+  var op = checkOperator(); if (!op) return null;
+  if (op.indexOf('Sunder') === 0) {
+    alert('Sunder: பார்வை மட்டும் (view only).\nபொருள் பயன்பாடு / Transport பதிவை Radha அல்லது Honeycomb Martin மட்டும் செய்யலாம்.');
+    return null;
+  }
+  return op;
+}
+function muUnit(m) {
+  var k = m.stockOf || m.key;
+  return (MC_SETTINGS && MC_SETTINGS.units && MC_SETTINGS.units[k]) || m.unit;
+}
+function loadMCSettings() {
+  return fetch(SB_URL + '/rest/v1/lwt_settings?key=eq.mc_settings', { headers: SB_H })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){ if (rows && rows.length && rows[0].value) MC_SETTINGS = rows[0].value; })
+    .catch(function(){});
+}
+function muRender() {
+  var html = '', lastGroup = '';
+  MU_MATERIALS.forEach(function(m) {
+    if (m.group !== lastGroup) { html += '<div class="mu-group">' + m.group + '</div>'; lastGroup = m.group; }
+    html += '<div class="mu-row"><div class="mu-name">' + m.ta + '<small>' + m.en + ' <span id="mu-have-' + m.key + '" style="color:#16a085;"></span></small></div>' +
+            '<input type="number" inputmode="decimal" id="mu-' + m.key + '" placeholder="0" min="0" step="0.1">' +
+            '<div class="mu-unit">' + muUnit(m) + '</div></div>';
+  });
+  gid('mu-rows').innerHTML = html;
+}
+function openMU() {
+  if (!muCanEnter()) return;
+  fillDateSelect('mu-date');
+  muRender();
+  gid('m-mu').classList.add('open');
+  loadMCSettings().then(function(){ muRender(); muLoadExisting(); });
+}
+// Show what is already saved for the chosen date, so nothing is entered twice
+function muLoadExisting() {
+  var d = isoToDDMMYYYY(gid('mu-date').value || todayISO());
+  MU_MATERIALS.forEach(function(m){ var el = gid('mu-have-' + m.key); if (el) el.textContent = ''; });
+  fetch(SB_URL + '/rest/v1/rm_daily_use?entry_date=eq.' + encodeURIComponent(d) + '&select=material,qty', { headers: SB_H })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      var sum = {};
+      (rows||[]).forEach(function(r){ sum[r.material] = (sum[r.material]||0) + (parseFloat(r.qty)||0); });
+      MU_MATERIALS.forEach(function(m){
+        var el = gid('mu-have-' + m.key);
+        if (el && sum[m.key]) el.textContent = '· ஏற்கனவே ' + sum[m.key] + ' ' + muUnit(m) + ' பதிவு (already saved)';
+      });
+    }).catch(function(){});
+}
+function saveMU() {
+  var op = muCanEnter(); if (!op) return;
+  var iso = gid('mu-date').value || todayISO();
+  var d = isoToDDMMYYYY(iso);
+  var rem = gid('mu-rem').value.trim();
+  var rows = [];
+  MU_MATERIALS.forEach(function(m) {
+    var v = parseFloat(gid('mu-' + m.key).value);
+    if (!isNaN(v) && v > 0) rows.push({ entry_date: d, material: m.key, qty: v, unit: muUnit(m), operator_name: op, remarks: rem });
+  });
+  if (!rows.length) { alert('குறைந்தது ஒரு அளவாவது உள்ளிடவும்!\nEnter at least one quantity.'); return; }
+  var summary = rows.map(function(r){ var m = MU_MATERIALS.filter(function(x){return x.key===r.material;})[0]; return m.ta + ': ' + r.qty + ' ' + r.unit; }).join('\n');
+  if (!confirm(fmtDisp(iso) + ' — சரியா? (Correct?)\n\n' + summary)) return;
+  setBtnState('btn-mu', true);
+  setStatus('☁️ சேமிக்கிறது...', '#f0c842', true);
+  fetch(SB_URL + '/rest/v1/rm_daily_use', { method:'POST', headers: SB_H, body: JSON.stringify(rows) })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t); });
+      setStatus('✅ பொருள் பயன்பாடு சேமிக்கப்பட்டது — Supabase ✅', '#27ae60');
+      addRecent('🧾 பொருள் பயன்பாடு — ' + rows.length + ' items');
+      gid('mu-rem').value = '';
+      closeM('mu');
+    })
+    .catch(function(e) {
+      var setup = /rm_daily_use|does not exist|404|PGRST/.test(e.message);
+      setStatus('❌ சேமிக்க முடியவில்லை', '#e74c3c');
+      alert(setup ? 'Cloud table not ready. Please ask Honeycomb Martin to run LWT_v81_setup.sql in Supabase once.\n\n' + e.message
+                  : 'Save failed. Check internet.\n\n' + e.message);
+    })
+    .then(function(){ resetBtn('btn-mu', '✅ சேமி — பொருள் பயன்பாடு'); });
+}
+
+// ── Transport ──
+function openTR() {
+  if (!muCanEnter()) return;
+  fillDateSelect('tr-date');
+  gid('m-tr').classList.add('open');
+  loadMCSettings().then(trFillCost);
+}
+function trSetVeh(v) {
+  TR_VEH = v;
+  gid('tr-own').className = v === 'OWN' ? 'on' : '';
+  gid('tr-hired').className = v === 'HIRED' ? 'on' : '';
+  trFillCost();
+}
+// Suggest the usual cost per trip (editable — Radha types the actual amount)
+function trFillCost() {
+  var t = (MC_SETTINGS && MC_SETTINGS.transport) || { butterflyHired: 3200, hiredPerTrip: 3200, ownPerTrip: 0 };   // hired, usual Rs.3,200/trip (22/12/2026)
+  var cust = gid('tr-customer').value;
+  var per = TR_VEH === 'OWN' ? parseFloat(t.ownPerTrip) : (cust.indexOf('Butterfly') === 0 ? parseFloat(t.butterflyHired) : parseFloat(t.hiredPerTrip));
+  var trips = parseFloat(gid('tr-trips').value) || 1;
+  gid('tr-costhint').textContent = per > 0 ? ('வழக்கமான செலவு (usual): ₹' + per + ' per trip — உண்மை செலவை எழுதவும் (type the actual amount)') : '';
+  var c = gid('tr-cost');
+  if (!c.value || c.dataset.auto === '1') { c.value = per > 0 ? Math.round(per * trips) : ''; c.dataset.auto = per > 0 ? '1' : ''; }
+}
+function saveTR() {
+  var op = muCanEnter(); if (!op) return;
+  var iso = gid('tr-date').value || todayISO();
+  var cust = gid('tr-customer').value;
+  var trips = parseInt(gid('tr-trips').value) || 1;
+  var cost = parseFloat(gid('tr-cost').value) || 0;
+  var qty = parseFloat(gid('tr-qty').value) || null;
+  if (!cust) { alert('வாடிக்கையாளர் தேர்வு செய்யவும்!'); return; }
+  if (cost <= 0) { alert('செலவு ₹ உள்ளிடவும்!\nEnter the cost.'); return; }
+  var row = { trip_date: isoToDDMMYYYY(iso), customer: cust, vehicle_type: TR_VEH, trips: trips, cost: cost,
+              qty_sent: qty, operator_name: op, remarks: gid('tr-rem').value.trim() };
+  setBtnState('btn-tr', true);
+  setStatus('☁️ சேமிக்கிறது...', '#f0c842', true);
+  fetch(SB_URL + '/rest/v1/transport_log', { method:'POST', headers: SB_H, body: JSON.stringify(row) })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t); });
+      setStatus('✅ Transport ₹' + cost + ' சேமிக்கப்பட்டது', '#27ae60');
+      addRecent('🚛 ' + cust + ' · ₹' + cost + ' · ' + (TR_VEH === 'OWN' ? 'சொந்த' : 'வாடகை'));
+      gid('tr-cost').value = ''; gid('tr-cost').dataset.auto = ''; gid('tr-qty').value = ''; gid('tr-rem').value = ''; gid('tr-trips').value = 1;
+      gid('tr-customer').selectedIndex = 0;
+      closeM('tr');
+    })
+    .catch(function(e) {
+      var setup = /transport_log|does not exist|404|PGRST/.test(e.message);
+      setStatus('❌ சேமிக்க முடியவில்லை', '#e74c3c');
+      alert(setup ? 'Cloud table not ready. Please ask Honeycomb Martin to run LWT_v81_setup.sql in Supabase once.\n\n' + e.message
+                  : 'Save failed. Check internet.\n\n' + e.message);
+    })
+    .then(function(){ resetBtn('btn-tr', '✅ சேமி — Transport'); });
+}
+gid('tr-trips').addEventListener('input', trFillCost);
+gid('tr-cost').addEventListener('input', function(){ gid('tr-cost').dataset.auto = ''; });
+
+// ══════════════════════════════════════════════
+// v8 — NEW CUSTOMER / ITEM WITH ➕ — saved in the cloud (lwt_settings, key 'cust_items')
+// The same list feeds the CEO Dashboard Floor Plan drop-downs (v90), so both stay in step.
+// Sunder: view only.
+// ══════════════════════════════════════════════
+var CUST_ITEMS = {};
+var CUST_SELECTS = ['buf-customer', 'dsp-customer', 'tr-customer'];
+var ITEM_SELECTS = { 'buf-type': 'buf-customer', 'dsp-type': 'dsp-customer' };
+function ciFetch() {
+  return fetch(SB_URL + '/rest/v1/lwt_settings?key=eq.cust_items&select=value', { headers: SB_H })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){ var v = rows && rows[0] && rows[0].value; if (typeof v === 'string') { try { v = JSON.parse(v); } catch(e) { v = null; } } return v || {}; })
+    .catch(function(){ return null; });
+}
+function ciSave() {
+  var h = Object.assign({}, SB_H, { 'Prefer': 'resolution=merge-duplicates,return=minimal' });
+  return fetch(SB_URL + '/rest/v1/lwt_settings?on_conflict=key', { method: 'POST', headers: h,
+    body: JSON.stringify({ key: 'cust_items', value: CUST_ITEMS, updated_at: new Date().toISOString() }) })
+    .then(function(r){ return r.ok; }).catch(function(){ return false; });
+}
+function ciFind(name) { var n = String(name).toLowerCase(); return Object.keys(CUST_ITEMS).filter(function(k){ return k.toLowerCase() === n; })[0]; }
+function ciHasOption(sel, val) { for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value.toLowerCase() === String(val).toLowerCase()) return true; return false; }
+function ciApply() {
+  CUST_SELECTS.forEach(function(id) {
+    var sel = gid(id); if (!sel) return;
+    Object.keys(CUST_ITEMS).forEach(function(c) {
+      if (ciHasOption(sel, c)) return;
+      var opt = document.createElement('option'); opt.value = c; opt.text = c;
+      var other = null; for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === 'Other' || sel.options[i].value === 'Material purchase (inward)') { other = sel.options[i]; break; }
+      if (other) sel.insertBefore(opt, other); else sel.appendChild(opt);
+    });
+  });
+  Object.keys(ITEM_SELECTS).forEach(function(id) {
+    var sel = gid(id); if (!sel) return;
+    Object.keys(CUST_ITEMS).forEach(function(c) {
+      var items = (CUST_ITEMS[c] || []).filter(function(it){ return !ciHasOption(sel, it); });
+      if (!items.length) return;
+      var lbl = '🏢 ' + c, grp = null;
+      for (var i = 0; i < sel.children.length; i++) if (sel.children[i].tagName === 'OPTGROUP' && sel.children[i].label === lbl) grp = sel.children[i];
+      if (!grp) { grp = document.createElement('optgroup'); grp.label = lbl; sel.appendChild(grp); }
+      items.forEach(function(it){ var o = document.createElement('option'); o.value = it; o.text = it; grp.appendChild(o); });
+    });
+  });
+}
+function ciLoad() { return ciFetch().then(function(v){ if (v) { CUST_ITEMS = v; ciApply(); } }); }
+// Add a customer (and an item under them) to the shared list, merging with the latest cloud copy
+function ciAdd(cust, item) {
+  return ciFetch().then(function(v) {
+    if (v) CUST_ITEMS = v;
+    if (!cust || /butterfly/i.test(cust)) return true;
+    var key = ciFind(cust) || cust;
+    var list = CUST_ITEMS[key] || (CUST_ITEMS[key] = []);
+    if (item && list.map(function(x){ return x.toLowerCase(); }).indexOf(item.toLowerCase()) < 0) list.push(item);
+    return ciSave();
+  }).then(function(ok) {
+    ciApply();
+    setStatus(ok ? '✅ ' + cust + (item ? ' · ' + item : '') + ' — எல்லோருக்கும் சேர்க்கப்பட்டது (saved for everyone)' : '⚠️ இந்த போனில் மட்டும் சேர்க்கப்பட்டது — internet இல்லை (added on this phone only)', ok ? '#27ae60' : '#f0c842');
+  });
+}
+// ➕ on a customer or item list: Sunder can't add; the new name is saved to the shared list
+var _confirmNewOptionV7 = confirmNewOption;
+confirmNewOption = function(selectId, inputId, rowId, inputDivId) {
+  var isCust = CUST_SELECTS.indexOf(selectId) >= 0, custSel = ITEM_SELECTS[selectId];
+  if (isCust || custSel) {
+    var op = gid('operatorName').value;
+    if (!op) { alert('முதலில் பெயர் தேர்வு செய்யவும்!\nSelect your name first!'); return; }
+    if (op.indexOf('Sunder') === 0) { alert('Sunder: பார்வை மட்டும் (view only).\nபுதிய வாடிக்கையாளர் / பொருள் Radha அல்லது Honeycomb Martin மட்டும் சேர்க்கலாம்.'); return; }
+  }
+  var val = (gid(inputId).value || '').trim();
+  _confirmNewOptionV7(selectId, inputId, rowId, inputDivId);
+  if (!val) return;
+  if (isCust) ciAdd(val, '');
+  else if (custSel) {
+    var c = gid(custSel) ? gid(custSel).value : '';
+    if (c && !/butterfly/i.test(c)) ciAdd(c, val);
+    else if (!c) setStatus('ℹ️ வாடிக்கையாளரை தேர்வு செய்தால், இந்த பொருள் அவர் பெயரில் சேமிக்கப்படும் (pick the customer to keep this item under them)', '#9a9070');
+  }
+};
+ciLoad();
+
+</script>
+</body>
+</html>
